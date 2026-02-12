@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>　　　　　
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>労働とレバレッジ - The Factory & Market</title>
+    <style>
+        /* スクロールバーを完全に非表示 */
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; overflow: hidden; touch-action: none; user-select: none; height: 100dvh; }
+        
+        /* Opening */
+        #opening-screen { background-color: #000; color: #d1d5db; font-family: 'Noto Sans JP', serif; }
+        .fade-in-text { animation: fadeInText 0.5s ease-out forwards; }
+        @keyframes fadeInText { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        /* Factory */
+        .conveyor-belt { background: repeating-linear-gradient(90deg, #111827, #111827 20px, #000000 20px, #000000 40px); box-shadow: inset 0 0 50px rgba(0,0,0,1); animation: scroll-belt 2s linear infinite; }
+        @keyframes scroll-belt { from { background-position: 0 0; } to { background-position: 40px 0; } }
+        /* ラッシュ時の速度 (2.0秒) */
+        .conveyor-belt.rush { animation-duration: 2.0s !important; }
+
+        .screw { transition: transform 0.1s; touch-action: none; filter: brightness(0.4) drop-shadow(3px 3px 2px rgba(0,0,0,0.8)); }
+        .screw:active { transform: scale(1.1); z-index: 100; filter: brightness(1.2) drop-shadow(5px 5px 10px rgba(255,255,255,0.2)); }
+        .screw[data-type="gold"] { filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)) !important; }
+        /* 最悪なネジのスタイル */
+        .screw[data-type="worst"] { filter: brightness(0.8) drop-shadow(0 0 15px rgba(139, 92, 246, 0.8)) !important; animation: wobble 0.5s infinite; }
+        @keyframes wobble { 0% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } 100% { transform: rotate(0deg); } }
+
+        .spotlight-container { position: absolute; inset: 0; pointer-events: none; z-index: 25; display: flex; }
+        .spotlight { flex: 1; height: 100%; position: relative; background: radial-gradient(circle at center, rgba(0,0,0,0) 60px, rgba(0,0,0,0.6) 110px, rgba(0,0,0,0.98) 160px); }
+        .spotlight::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255, 255, 255, 0.15) 0%, transparent 70%); opacity: 0.5; animation: flicker 4s infinite alternate; mix-blend-mode: overlay; }
+        @keyframes flicker { 0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 0.6; } 20%, 24%, 55% { opacity: 0.3; } }
+        .dusty-atmosphere { position: absolute; inset: 0; background-color: #451a03; opacity: 0.15; pointer-events: none; z-index: 30; mix-blend-mode: overlay; }
+        .dragging { cursor: grabbing; filter: brightness(1.2) drop-shadow(0 0 15px rgba(255, 0, 0, 0.8)) !important; z-index: 9999 !important; transform: scale(1.2); }
+        .thought-bubble { position: absolute; pointer-events: none; color: rgba(255, 255, 255, 0.7); font-size: 0.8rem; font-family: serif; font-style: italic; white-space: nowrap; text-shadow: 1px 1px 2px black; animation: floatFadeOut 3s ease-out forwards; z-index: 40; }
+        @keyframes floatFadeOut { 0% { opacity: 0; transform: translateY(0) scale(0.9); } 10% { opacity: 1; transform: translateY(-10px) scale(1); } 80% { opacity: 1; transform: translateY(-30px); } 100% { opacity: 0; transform: translateY(-50px); } }
+
+        /* Market */
+        .market-bg { background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); color: #e2e8f0; transition: background 1s ease; }
+        .limit-line { pointer-events: none; }
+        .market-bg.sq-danger { background: radial-gradient(circle at center, #3f0e0e 0%, #000000 100%); animation: sq-pulse 2s infinite alternate; }
+        @keyframes sq-pulse { 0% { box-shadow: inset 0 0 50px #500; } 100% { box-shadow: inset 0 0 150px #f00; } }
+        .chart-grid { background-image: linear-gradient(rgba(50, 255, 50, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(50, 255, 50, 0.05) 1px, transparent 1px); background-size: 40px 40px; }
+        .pnl-plus { color: #4ade80; animation: pulse-green 1s infinite; }
+        .pnl-minus { color: #f87171; animation: pulse-red 1s infinite; }
+        @keyframes heartbeat { 0% { transform: scale(1); } 5% { transform: scale(1.1); } 10% { transform: scale(1); } 15% { transform: scale(1.15); } 50% { transform: scale(1); } 100% { transform: scale(1); } }
+        .danger-pulse { animation: heartbeat 1s infinite; color: #ef4444; text-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+        .warning-pulse { animation: heartbeat 2s infinite; color: #eab308; text-shadow: 0 0 10px rgba(234, 179, 8, 0.6); }
+        .indi-btn { @apply text-[10px] px-2 py-1 rounded border border-slate-600 bg-slate-800 text-slate-400 transition-colors opacity-80 hover:opacity-100; }
+        .indi-btn.active { @apply bg-blue-600 text-white border-blue-400 shadow-[0_0_10px_#3b82f6] opacity-100; }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Common */
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        .flash-red { animation: flashRed 0.2s; }
+        @keyframes flashRed { 0% { background-color: rgba(255, 0, 0, 0.5); } 100% { background-color: transparent; } }
+        .pop-up { animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popUp { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .coin-effect { position: absolute; pointer-events: none; animation: floatUp 1s ease-out forwards; font-weight: bold; text-shadow: 1px 1px 0 #000; z-index: 50; white-space: nowrap; }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 50% { opacity: 1; } 100% { transform: translateY(-40px) scale(1.1); opacity: 0; } }
+        .meal-notice { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: fadeOutUp 2s ease-out forwards; z-index: 60; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+        @keyframes fadeOutUp { 0% { opacity: 0; transform: translate(-50%, -30%); } 10% { opacity: 1; transform: translate(-50%, -50%); } 80% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -70%); } }
+        #sleep-overlay { transition: opacity 0.5s ease; }
+        #happy-end-screen { background: linear-gradient(to bottom, #60a5fa 0%, #bfdbfe 100%); }
+        /* トレード生還エンド用 */
+        #trade-end-screen { background: linear-gradient(to bottom, #111827 0%, #000000 100%); }
+        .ranking-item { background: rgba(255,255,255,0.05); border-left: 4px solid #ca8a04; transition: all 0.3s; }
+        .ranking-item.new-record { background: rgba(234, 179, 8, 0.15); border-left-color: #facc15; animation: gold-pulse 2s infinite alternate; }
+        @keyframes gold-pulse { 0% { box-shadow: 0 0 5px rgba(234,179,8,0.3); } 100% { box-shadow: 0 0 15px rgba(234,179,8,0.6); } }
+        .grass-hill { background: linear-gradient(to bottom, #4ade80 0%, #16a34a 100%); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+        .dragging { cursor: grabbing; filter: brightness(1.2) drop-shadow(0 0 15px rgba(255, 0, 0, 0.8)) !important; z-index: 9999 !important; transform: scale(1.2); }
+        .glitch-effect { animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite; color: red; }
+        @keyframes glitch { 0% { transform: translate(0) } 20% { transform: translate(-2px, 2px) } 40% { transform: translate(-2px, -2px) } 60% { transform: translate(2px, 2px) } 80% { transform: translate(2px, -2px) } 100% { transform: translate(0) } }
+        @keyframes price-spike { 0% { color: #facc15; transform: scale(1); } 50% { color: #ef4444; transform: scale(1.2); } 100% { color: #facc15; transform: scale(1); } }
+        .margin-spike { animation: price-spike 0.5s ease; }
+        .text-shadow-glow { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .rush-alert { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none; width: 90%; max-width: 600px; }
+        .trade-footer { position: fixed; bottom: 0; left: 0; right: 0; height: 34px; background: #020617; z-index: 40; border-top: 1px solid #1e293b; padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="bg-stone-900 text-white h-[100dvh] w-screen overflow-hidden font-mono">
+
+    <!-- Opening -->
+    <div id="opening-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-8 text-center cursor-pointer bg-black text-white">
+        
+        <!-- タイトル追加 -->
+        <h1 class="text-4xl md:text-6xl font-black text-yellow-500 mb-2 tracking-tighter" style="text-shadow: 0 0 20px rgba(234,179,8,0.5);">労働とレバレッジ</h1>
+        <h2 class="text-xl md:text-2xl font-bold text-gray-400 mb-8 tracking-widest">The Factory & Market</h2>
+        <p class="text-xs text-gray-600 font-mono mb-12">VER 1.0.2</p>
+
+        <!-- 中央に誘引要素を追加 -->
+        <div id="start-prompt" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center animate-pulse pointer-events-none mt-20">
+            <span class="text-6xl mb-4">▶</span>
+            <span class="text-xl tracking-[0.5em]">TAP TO START</span>
+        </div>
+
+        <div id="opening-text" class="text-xl md:text-2xl font-serif tracking-widest leading-loose relative z-10 min-h-[100px] flex items-center justify-center"></div>
+        
+        <p class="absolute bottom-10 text-xs text-gray-600 animate-pulse">Click to Next</p>
+        <button id="skip-btn" class="absolute top-4 right-4 text-xs text-gray-500 hover:text-white border border-gray-700 hover:border-white px-3 py-1 rounded transition z-50">SKIP >></button>
+    </div>
+
+    <!-- Phase 0: Factory -->
+    <div id="phase-0" class="hidden h-full w-full flex flex-col relative transition-colors duration-1000">
+        <div class="dusty-atmosphere"></div>
+        
+        <!-- Factory Header: 所持金を特大表示に変更 -->
+        <div class="bg-stone-800 p-4 shadow-lg z-40 border-b border-stone-700 relative">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <p class="text-xs text-stone-400 mb-1 tracking-widest">CURRENT ASSET</p>
+                    <div class="flex items-baseline gap-2 bg-black/30 p-2 rounded-lg inline-block min-w-[200px]">
+                        <span id="salary-display" class="text-5xl font-mono text-yellow-400 font-black tracking-tight drop-shadow-[0_0_10px_rgba(250,204,21,0.3)]">0</span>
+                        <span class="text-xl text-stone-400 font-bold">円</span>
+                    </div>
+                </div>
+                
+                <div class="text-right flex flex-col items-end gap-2">
+                      <button id="btn-resign" onclick="window.confirmResignation()" class="hidden bg-red-900 hover:bg-red-700 text-white text-xs px-3 py-1 rounded border border-red-500 shadow animate-pulse">退職願を出す</button>
+                      <span id="work-status" class="text-xs bg-stone-900 text-stone-200 px-3 py-1 rounded border border-stone-600 font-bold shadow">定時勤務 (50円)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 relative bg-stone-900 flex flex-col justify-center items-center overflow-hidden">
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #000 0, #000 10px, #292524 10px, #292524 20px);"></div>
+            <div class="absolute top-8 left-8 w-80 h-48 bg-stone-800 border-8 border-stone-700 rounded-lg overflow-hidden z-0 shadow-[inset_0_0_30px_rgba(0,0,0,0.8)] opacity-90">
+                <div id="sky-bg" class="w-full h-full bg-blue-400 sky-gradient relative">
+                    <div id="sun-moon-container" class="absolute w-full h-full"><div id="celestial-obj" class="absolute w-10 h-10 rounded-full bg-yellow-300 shadow-[0_0_20px_yellow] top-1/2 left-1/2 transition-all duration-1000 ease-linear"></div></div>
+                </div>
+                <div class="absolute inset-0 flex"><div class="w-1/3 border-r-4 border-stone-900 h-full"></div><div class="w-1/3 border-r-4 border-stone-900 h-full"></div></div>
+                <div class="absolute inset-0 flex flex-col"><div class="h-1/2 border-b-4 border-stone-900 w-full"></div></div>
+                <div class="absolute inset-0 bg-yellow-900 opacity-20 pointer-events-none mix-blend-overlay"></div>
+            </div>
+            <div class="absolute top-[25%] z-0 bg-black border-2 border-stone-600 rounded px-4 py-2 shadow-[0_0_20px_rgba(0,0,0,0.8)] transform -translate-y-1/2">
+                <!-- 勤務日数の強調 -->
+                <div class="flex justify-between items-center w-full mb-1">
+                    <p class="text-[10px] text-stone-500 tracking-widest">FACTORY TIME</p>
+                    <p class="text-sm font-bold text-yellow-500 border-b border-yellow-500">勤続 <span id="day-count-display" class="text-white">1</span> 日目</p>
+                </div>
+                <div class="flex flex-col items-center"><p id="date-display" class="text-sm text-green-600 font-mono tracking-wide" style="text-shadow: 0 0 5px rgba(0,255,0,0.3);">202X/06/01</p><p id="time-display" class="text-4xl font-mono text-red-600 font-bold tracking-widest leading-none" style="text-shadow: 0 0 10px rgba(255,0,0,0.5);">08:00</p></div>
+            </div>
+            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-16 h-32 bg-stone-800 border-r-4 border-stone-700 z-20 shadow-xl flex items-center justify-center"><div class="w-2 h-20 bg-black opacity-50"></div></div>
+            <div class="absolute right-0 top-1/2 -translate-y-1/2 w-16 h-32 bg-stone-800 border-l-4 border-stone-700 z-20 shadow-xl flex items-center justify-center"><div class="w-2 h-20 bg-black opacity-50"></div></div>
+            <div id="belt" class="w-full h-24 conveyor-belt relative border-t-4 border-b-4 border-stone-700 shadow-inner flex items-center overflow-hidden z-10 touch-none">
+                <div class="spotlight-container"><div class="spotlight"></div><div class="spotlight"></div><div class="spotlight"></div></div>
+            </div>
+            <div class="absolute bottom-10 text-center w-full pointer-events-none z-30">
+                <p class="text-stone-400 text-xs mb-2 bg-black bg-opacity-80 inline-block px-4 py-2 rounded border border-stone-600 shadow-lg">良品(銀): <span id="unit-price-display" class="text-yellow-500 font-bold">クリック</span><br>不良品(赤): <span class="text-red-500 font-bold">排除で +500円！</span></p>
+                <div id="combo-display" class="hidden text-yellow-500 font-bold text-xl pop-up">COMBO!! x<span id="combo-count">0</span></div>
+            </div>
+        </div>
+        <div id="sleep-overlay" class="absolute inset-0 bg-black z-50 flex items-center justify-center opacity-0 pointer-events-none"><div class="text-center"><p class="text-2xl text-stone-300 font-bold mb-2">22:00 終業</p><p class="text-sm text-stone-500">帰宅して寝ます...</p></div></div>
+    </div>
+
+    <!-- Phase A: Market -->
+    <div id="phase-a" class="hidden h-full w-full flex flex-col relative market-bg">
+        <!-- Chart Area -->
+        <div class="flex-1 relative w-full h-full bg-slate-900 overflow-hidden cursor-crosshair">
+            <!-- 透過ヘッダー (チャートの上にオーバーレイ) -->
+            <div class="absolute top-0 left-0 right-0 z-30 flex justify-between items-start px-4 py-2 select-none pointer-events-none">
+                <div class="flex flex-col gap-0 items-start drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                    <span class="font-bold text-blue-400 font-share-tech text-base md:text-lg">NK225 <span id="contract-month-display" class="text-gray-500 text-sm">--月限</span></span>
+                    <span id="market-time-display" class="font-mono text-gray-300 text-xs md:text-sm">--/-- --:--</span>
+                </div>
+                <div class="flex items-center gap-4 md:gap-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                    <span id="header-pos-display" class="font-mono font-bold text-yellow-400 hidden text-base md:text-lg"></span>
+                    <span id="sq-text" class="text-gray-400 font-mono text-[10px] md:text-xs">SQ: <span id="sq-timer" class="text-white font-bold text-sm md:text-base">--日</span></span>
+                    <div class="flex flex-col items-end leading-tight">
+                        <span class="text-[8px] md:text-[10px] text-gray-400">有効証拠金</span>
+                        <span class="font-mono text-white font-bold text-base md:text-xl"><span id="asset-display">0</span> <span class="text-xs text-gray-400 font-normal">円</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="chart-canvas" class="w-full h-full block"></canvas>
+            
+            <!-- Price Display Overlay -->
+            <div class="absolute top-12 left-0 right-0 z-10 pointer-events-none text-center">
+                 <p class="text-[10px] text-gray-500/80 tracking-widest mb-0 shadow-black drop-shadow-md">NIKKEI 225 CURRENT PRICE</p>
+                 <div id="market-price-display" class="text-5xl md:text-8xl font-black font-share-tech tracking-tighter text-white drop-shadow-[0_0_15px_rgba(0,0,0,0.8)] opacity-90 transition-colors duration-300">
+                    38,500
+                </div>
+            </div>
+
+            <div class="absolute top-2 left-2 z-20 flex gap-1 mt-10 pointer-events-auto">
+                <button id="btn-toggle-sma" onclick="window.toggleIndicator('sma')" class="indi-btn active">SMA</button>
+                <button id="btn-toggle-bb" onclick="window.toggleIndicator('bb')" class="indi-btn active">BB</button>
+                <button id="btn-toggle-ema" onclick="window.toggleIndicator('ema')" class="indi-btn">EMA</button>
+            </div>
+
+            <!-- 戦況パネル (v0.994: 背景なし・文字強調) -->
+            <div id="trade-info-panel" class="absolute bottom-4 left-4 z-20 min-w-[150px] max-w-[80%] pointer-events-none" style="text-shadow: 2px 2px 2px #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">
+                
+                <!-- 証拠金基準 (常設) -->
+                <div class="pb-1 mb-1 border-b border-white/10">
+                    <p class="text-[8px] text-gray-400 font-bold">証拠金基準 (1枚)</p>
+                    <p class="text-xl md:text-2xl font-black text-yellow-400">
+                        ¥<span id="panel-margin-req">150,000</span>
+                    </p>
+                </div>
+
+                <!-- 注文モード (常時表示) -->
+                <div id="info-order-mode">
+                    <p class="text-[8px] text-gray-300 font-bold mb-0">発注枚数 (ORDER)</p>
+                    <p class="text-4xl md:text-7xl font-black text-white mb-1 leading-none tracking-tighter border-b border-white/20 pb-1">
+                        <span id="panel-input-lot">0</span><span class="text-sm md:text-lg font-normal text-gray-400 align-baseline ml-1">枚</span>
+                    </p>
+                    <div class="flex justify-between items-end mb-2">
+                        <div>
+                             <p class="text-[8px] text-gray-400 font-bold">予想維持率</p>
+                             <p id="panel-simulated-margin" class="text-xl md:text-3xl font-black text-green-500">---%</p>
+                        </div>
+                        <div class="text-right">
+                             <p class="text-[8px] text-gray-400 font-bold">最大可能</p>
+                             <p class="text-base md:text-xl font-black text-gray-200"><span id="panel-max-lot">0</span> <span class="text-[10px]">枚</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 保有モード時 (損益表示強化) -->
+                <div id="info-pos-mode" class="hidden mt-2 pt-2 border-t-2 border-white/30">
+                    <p class="text-[10px] text-gray-200 font-bold mb-1">評価損益 (P/L)</p>
+                    <p id="panel-pos-pnl" class="text-3xl md:text-5xl font-black font-mono leading-tight mb-1">0</p>
+                    <div id="panel-pos-details" class="text-xs md:text-sm text-white font-black bg-black/40 px-2 py-0.5 rounded inline-block"></div>
+                </div>
+            </div>
+
+            <!-- Position Overlay (Deleted) -->
+            <div id="position-info" class="hidden"></div>
+
+            <!-- Huge Margin Overlay -->
+            <div id="margin-huge-display" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none hidden z-10">
+                <p class="text-xs text-gray-500 font-bold mb-[-10px]">MARGIN RATIO</p>
+                <p id="margin-ratio-huge" class="text-[8rem] font-black font-mono tracking-tighter text-white opacity-20 leading-none">---%</p>
+            </div>
+        </div>
+
+        <!-- Order Panel -->
+        <div class="bg-slate-900 border-t border-slate-800 p-2 pb-14 md:pb-2 z-30 shadow-[0_-5px_20px_rgba(0,0,0,0.5)] flex-none relative" style="margin-bottom: 34px; padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));">
+            <div id="order-controls">
+                <div class="flex items-center gap-2 mb-2">
+                    <button id="mode-market" onclick="window.setOrderMode('market')" class="flex-1 py-1 text-xs font-bold rounded border bg-blue-600 text-white border-blue-400">成行</button>
+                    <button id="mode-limit" onclick="window.setOrderMode('limit')" class="flex-1 py-1 text-xs font-bold rounded border bg-slate-800 text-slate-400 border-slate-600">指値</button>
+                </div>
+
+                <div id="limit-price-input-container" class="hidden mb-2">
+                    <p class="text-[10px] text-gray-400 mb-1">指値価格</p>
+                    <div class="flex gap-2 h-10">
+                        <input id="input-limit-price" type="number" step="10" class="flex-1 bg-black border border-slate-600 rounded px-3 text-xl font-mono font-bold text-yellow-400 focus:border-yellow-500 outline-none" placeholder="価格入力">
+                        <button onclick="window.syncLimitPriceWithMarket()" class="bg-slate-700 px-3 rounded text-xs">現在値</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 h-12">
+                    <!-- ロット入力 -->
+                    <div class="flex items-center gap-2 h-full w-48">
+                        <button onclick="window.changeLot(-1)" class="flex-1 h-full bg-slate-800 hover:bg-slate-700 text-blue-200 font-bold text-3xl rounded border border-slate-600 active:scale-95 transition">-</button>
+                        <button onclick="window.changeLot(1)" class="flex-1 h-full bg-slate-800 hover:bg-slate-700 text-red-200 font-bold text-3xl rounded border border-slate-600 active:scale-95 transition">+</button>
+                    </div>
+                    
+                    <!-- ショートカット -->
+                    <div class="flex gap-1 h-full flex-1 overflow-x-auto no-scrollbar">
+                        <button onclick="window.applyLotChange(state.orderLot + 1)" class="flex-1 min-w-[40px] bg-slate-800 hover:bg-slate-700 text-sm font-bold text-gray-300 rounded border border-slate-600 whitespace-nowrap active:scale-95 transition">+1</button>
+                        <button onclick="window.applyLotChange(state.orderLot + 5)" class="flex-1 min-w-[40px] bg-slate-800 hover:bg-slate-700 text-sm font-bold text-gray-300 rounded border border-slate-600 whitespace-nowrap active:scale-95 transition">+5</button>
+                        <button onclick="window.applyLotChange(state.orderLot + 10)" class="flex-1 min-w-[40px] bg-slate-800 hover:bg-slate-700 text-sm font-bold text-gray-300 rounded border border-slate-600 whitespace-nowrap active:scale-95 transition">+10</button>
+                        <button onclick="window.halveLot()" class="flex-1 min-w-[40px] bg-slate-800 hover:bg-slate-700 text-sm font-bold text-gray-300 rounded border border-slate-600 active:scale-95 transition">÷2</button>
+                        <button onclick="window.setLotMax()" class="flex-1 min-w-[40px] bg-yellow-900/40 hover:bg-yellow-800 text-sm text-yellow-500 font-black rounded border border-yellow-700 active:scale-95 transition">MAX</button>
+                    </div>
+                </div>
+
+                <!-- エントリーボタン -->
+                <div id="entry-buttons" class="grid grid-cols-2 gap-2 mt-2 h-14">
+                    <button id="btn-sell" onclick="window.handleOrder('sell')" class="bg-red-900/30 hover:bg-red-900/50 border border-red-800/50 text-red-500 rounded font-bold text-xl active:scale-95 transition">売 (Short)</button>
+                    <button id="btn-buy" onclick="window.handleOrder('buy')" class="bg-green-900/30 hover:bg-green-900/50 border border-green-800/50 text-green-500 rounded font-bold text-xl active:scale-95 transition">買 (Long)</button>
+                </div>
+            </div>
+            
+            <!-- 全決済ボタン -->
+            <div id="close-all-container" class="mt-2 hidden">
+                 <button onclick="window.closePosition()" class="w-full bg-yellow-600 hover:bg-yellow-500 text-black h-12 rounded font-black text-2xl shadow-[0_0_15px_rgba(234,179,8,0.3)] active:scale-95 transition flex items-center justify-center gap-2">
+                    <span>全決済 (ALL CLOSE)</span>
+                </button>
+            </div>
+        </div>
+        <!-- Physical Footer Area -->
+        <div class="trade-footer"></div>
+    </div>
+
+    <!-- Happy End (Factory) -->
+    <div id="happy-end-screen" class="hidden fixed inset-0 z-[100] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div class="absolute top-10 right-10 w-32 h-32 bg-yellow-300 rounded-full shadow-[0_0_50px_yellow] animate-pulse"></div>
+        <div class="absolute top-20 left-10 text-white opacity-80 text-9xl select-none">☁️</div>
+        <div class="absolute top-40 right-40 text-white opacity-60 text-8xl select-none">☁️</div>
+        <div class="absolute bottom-0 w-full h-1/3 grass-hill"></div>
+        <div class="relative z-10 bg-white bg-opacity-90 p-10 rounded-2xl shadow-2xl max-w-2xl mx-4 text-gray-800">
+            <h1 class="text-5xl font-black text-yellow-500 mb-6 drop-shadow-md">100万円達成...？</h1>
+            <p class="text-xl mb-6 font-bold text-gray-600">あなたは相場の魔力に惑わされず、<br>堅実な労働で100万円を貯めました。</p>
+            <div class="bg-yellow-100 border-2 border-yellow-400 p-6 rounded-xl mb-8"><p class="text-sm text-gray-500 mb-2">現在の貯蓄額</p><p class="text-6xl font-mono font-bold text-yellow-600 tracking-wider">1,000,000<span class="text-2xl text-gray-500 ml-2">円</span></p></div>
+            <p class="text-md text-red-500 font-bold mb-8 italic">「...でも待てよ。たった100万円で何ができる？<br>老後2000万円問題、インフレ、増税...全然足りないじゃないか！」</p>
+            <button onclick="window.continueEndlessWork()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transform transition hover:scale-105 text-xl animate-pulse">100万じゃ足りない...もっと稼ぐ！</button>
+        </div>
+    </div>
+    
+    <!-- Trade End (Retire) -->
+    <div id="trade-end-screen" class="hidden fixed inset-0 z-[100] flex flex-col items-center justify-center text-center overflow-hidden" style="background: linear-gradient(to bottom, #4b5563 0%, #1f2937 100%);">
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #000 0, #000 2px, transparent 2px, transparent 10px);"></div>
+        <div class="relative z-10 bg-black/80 p-10 rounded-2xl shadow-2xl max-w-2xl mx-4 text-gray-200 border border-yellow-600/50">
+            <h1 class="text-5xl font-black text-yellow-500 mb-6 drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]">相場からの生還</h1>
+            <p class="text-xl mb-6 font-bold text-gray-400">あなたは修羅の道を生き延び、<br>莫大な利益を手にしました。</p>
+            <div class="bg-slate-900 border-2 border-yellow-600 p-6 rounded-xl mb-6 w-full max-w-lg text-center">
+                <p class="text-sm text-gray-500 mb-2">今回の最終資産</p>
+                <p id="trade-end-amount" class="font-mono font-bold text-yellow-500 tracking-wider break-all">0<span class="text-2xl text-gray-500 ml-2">円</span></p>
+            </div>
+
+            <!-- ランキングエリア -->
+            <div class="w-full max-w-lg mb-8 text-left">
+                <h3 class="text-xl font-black text-yellow-500 mb-4 tracking-widest flex items-center justify-center gap-2">
+                    <span>🏆</span> HALL OF FAME <span>🏆</span>
+                </h3>
+                <div id="ranking-container" class="grid grid-cols-1 gap-2 max-h-[300px] overflow-y-auto no-scrollbar px-2 text-white">
+                    <!-- JSでランキングを挿入 -->
+                </div>
+            </div>
+
+            <p class="text-2xl text-white font-bold mb-8 hidden">おめでとうございます。</p>
+            
+            <div class="flex gap-4 justify-center">
+                <button onclick="window.continueEndlessWorkFromTrade()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded shadow-lg hidden">工場に戻る</button>
+                <button onclick="location.reload()" class="bg-yellow-700 hover:bg-yellow-600 text-white font-bold py-3 px-6 rounded shadow-lg">最初から</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay" class="fixed inset-0 bg-black/90 z-[1000] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div id="modal-content" class="bg-stone-800 border-2 border-stone-600 p-6 rounded-2xl max-w-sm w-full shadow-[0_0_50px_rgba(0,0,0,0.8)] text-center flex flex-col max-h-[85vh]"></div>
+    </div>
+    <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-[100]"></div>
+
+    <script>
+        // --- 1. Constants ---
+        let currentUnitPrice = 50;
+        const BASE_PRICE = 50; const OVERTIME_PRICE = 150;
+        const BAD_PENALTY = -500; const BAD_EJECT_BONUS = 500; const MEAL_PRICE = 600;
+        const HAPPY_END_AMOUNT = 1000000;
+        const BASE_MARGIN = 150000; const MAX_MARGIN = 500000; 
+        const TICK_VALUE = 100; const LOSSCUT_RATIO = 80;
+        const SQ_DAYS_LIMIT = 90; 
+        const MIN_MARKET_PRICE = 20000; 
+        const MAX_MARKET_PRICE = 84290; // 上限変更
+        const SUPPORT_LINE = 15000; const ANCHOR_PRICE = 38500;
+        const POLICY_LINES = [20000, 30000, 40000, 50000, 60000];
+        const BONUS_TYPES = [
+            { name: "給付金の誤送金", amount: 300000, weight: 3 },
+            { name: "労災の口止め料", amount: 200000, weight: 7 },
+            { name: "レアメタルの横流し", amount: 100000, weight: 15 },
+            { name: "当たり馬券を拾った", amount: 50000, weight: 25 },
+            { name: "会社の備品をメルカリへ", amount: 30000, weight: 50 }
+        ];
+
+        // --- 2. Global State ---
+        const els = {}; 
+        let state = {
+            money: 0, phase: -1, combo: 0, isRush: false, screwsChecked: 0,
+            gameDate: new Date("2026-06-01T08:00:00"), sqDate: null, 
+            dayCount: 1, wageMultiplier: 1, canResign: false, happyEndSeen: false,
+            marketPrice: 38500, orderLot: 0, positions: [], limitOrders: [], 
+            currentScenario: null, scenarioQueue: [], scenarioStep: 0, patternCounter: 0,
+            tickInCandle: 0, ticksPerCandle: 15, candleType: 'Normal',
+            storedEnergy: 0, anchorPrice: ANCHOR_PRICE,
+            indicators: { sma: true, bb: true, ema: false }, shockMode: null, currentMargin: BASE_MARGIN,
+            lastClosePrice: 51000, cycleTick: 0, currentVol: 1.0, marketVol: 1.0,
+            marketInterval: null, timeInterval: null, heartbeatInterval: null, footstepsInterval: null,
+            interventionCooldown: 0, lastSirenHour: -1, newsTimer: null,
+            zoomCandles: 60, initialPinchDistance: 0, initialZoom: 60,
+            priceZoom: 1.0, initialPinchY: 0, initialPriceZoom: 1.0
+        };
+        const thoughtTexts = [ "なんでこんなくだらないこと...", "こんなところで諦められるか", "10万...10万...", "指が痛い", "俺の人生、これでいいのか？", "機械になりたい", "外の光が眩しい", "まだだ、まだ終わらん", "時給換算したくない", "あの時、売らなければ...", "システムに抗え", "あと何個だ...", "思考を止めろ", "ただのネジだ、ただのネジだ", "これが現実か", "早くここから出たい", "クソッ...", "金さえあれば...", "無駄じゃない,無駄じゃない", "...\n(虚無)" ];
+        let clickCountForThought = 0;
+
+        // --- 3. Init ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const ids = ['opening-screen','opening-text','skip-btn','debug-buttons','phase-0','phase-a','happy-end-screen','trade-end-screen','belt','salary-display','combo-display','combo-count','overlay','modal-content','flash-overlay','date-display','time-display','day-count-display','work-status','unit-price-display','sky-bg','celestial-obj','sleep-overlay','btn-resign','asset-display','chart-canvas','btn-buy','btn-sell','entry-buttons','position-info','order-controls','margin-huge-display','margin-ratio-huge','market-time-display','sq-timer','sq-text','btn-toggle-sma','btn-toggle-bb','btn-toggle-ema','panel-margin-req','header-pos-display','panel-simulated-margin','trade-info-panel','info-order-mode','info-pos-mode','panel-max-lot','panel-pos-details','panel-pos-pnl','panel-input-lot','close-all-container','trade-end-amount','market-price-display','start-prompt', 'input-lot', 'ranking-container', 'mode-market', 'mode-limit', 'limit-price-input-container', 'input-limit-price', 'contract-month-display'];
+            ids.forEach(id => {
+                const key = id.replace(/-([a-z0-9])/g, (g) => g[1].toUpperCase());
+                const el = document.getElementById(id);
+                if (el) els[key] = el;
+            });
+            // News Ticker
+            els.newsTicker = document.createElement('div'); els.newsTicker.id = "news-ticker"; 
+            els.newsTicker.className = "fixed bottom-[180px] left-4 w-auto max-w-[40%] px-6 py-2 bg-slate-900/60 border border-yellow-600/50 text-yellow-100 font-bold text-left rounded-r-full shadow-lg z-20 transition-transform duration-500 hidden text-sm tracking-wider";
+            if(document.body) document.body.appendChild(els.newsTicker); 
+            if(els.openingScreen) els.openingScreen.onclick = window.playOpening;
+            if(els.skipBtn) els.skipBtn.onclick = (e) => { e.stopPropagation(); try { audio.init(); } catch(e){} window.startGame(); };
+        });
+
+        // --- 4. Logic ---
+        const audio = {
+            ctx: null, bgmNodes: [], heartbeatNode: null, footstepsInterval: null,
+            currentHeartbeatRate: 0,
+            playLimitSound: function() { if(!this.ctx)return; const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); o.type='sine'; o.frequency.setValueAtTime(1000,t); o.frequency.exponentialRampToValueAtTime(1500,t+0.05); g.gain.setValueAtTime(0.1,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.1); o.start(t); o.stop(t+0.1); },
+            init: function() { try { if (!this.ctx) { this.ctx = new (window.AudioContext||window.webkitAudioContext)(); } if(this.ctx.state==='suspended')this.ctx.resume().catch(e=>console.log(e)); } catch(e){} },
+            playFootstepOne: function() { if(!this.ctx)return; const t=this.ctx.currentTime; const b=this.ctx.createBuffer(1,this.ctx.sampleRate*0.05,this.ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<b.length;i++)d[i]=(Math.random()*2-1)*0.8; const n=this.ctx.createBufferSource(); n.buffer=b; const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=800; const g=this.ctx.createGain(); g.gain.setValueAtTime(0.3,t); g.gain.exponentialRampToValueAtTime(0.01,t+0.05); n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t); },
+            startFootsteps: function() { this.stopFootsteps(); this.playFootstepOne(); this.footstepsInterval = setInterval(()=>this.playFootstepOne(),600); },
+            stopFootsteps: function() { if(this.footstepsInterval) clearInterval(this.footstepsInterval); this.footstepsInterval = null; },
+            playSiren: function() { if(!this.ctx)return; const t=this.ctx.currentTime; const o1=this.ctx.createOscillator(),g1=this.ctx.createGain(); o1.connect(g1); g1.connect(this.ctx.destination); o1.type='sawtooth'; o1.frequency.setValueAtTime(200,t); o1.frequency.exponentialRampToValueAtTime(400,t+2.0); o1.frequency.setValueAtTime(400,t+6.0); o1.frequency.exponentialRampToValueAtTime(100,t+9.0); g1.gain.setValueAtTime(0,t); g1.gain.linearRampToValueAtTime(0.4,t+2.0); g1.gain.setValueAtTime(0.4,t+6.0); g1.gain.exponentialRampToValueAtTime(0.001,t+9.0); o1.start(t); o1.stop(t+9.0); const o2=this.ctx.createOscillator(),g2=this.ctx.createGain(); o2.connect(g2); g2.connect(this.ctx.destination); o2.type='sawtooth'; o2.frequency.setValueAtTime(196,t); o2.frequency.exponentialRampToValueAtTime(392,t+2.0); o2.frequency.setValueAtTime(392,t+6.0); o2.frequency.exponentialRampToValueAtTime(98,t+9.0); g2.gain.setValueAtTime(0,t); g2.gain.linearRampToValueAtTime(0.4,t+2.0); g2.gain.setValueAtTime(0.4,t+6.0); g2.gain.exponentialRampToValueAtTime(0.001,t+9.0); o2.start(t); o2.stop(t+9.0); },
+            playTrendSound: function(d) { if(!this.ctx||Math.abs(d)<50)return; const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); if(d>0){o.type='sawtooth';o.frequency.setValueAtTime(440,t);o.frequency.exponentialRampToValueAtTime(880,t+0.5);}else{o.type='square';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(55,t+0.8);} g.gain.setValueAtTime(0.05,t); g.gain.linearRampToValueAtTime(0,d>0?0.5:0.8); o.start(t); o.stop(t+(d>0?0.5:0.8)); },
+            playHeartbeat: function() { 
+                if(!this.ctx) return; 
+                const t = this.ctx.currentTime;
+                const isFast = (this.currentHeartbeatRate <= 200);
+
+                // 第1音 (ド)
+                const o1 = this.ctx.createOscillator(), g1 = this.ctx.createGain();
+                o1.connect(g1); g1.connect(this.ctx.destination);
+                o1.type = 'sine';
+                o1.frequency.setValueAtTime(60, t);
+                o1.frequency.exponentialRampToValueAtTime(40, t + 0.08);
+                g1.gain.setValueAtTime(1, t);
+                g1.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+                o1.start(t); o1.stop(t + 0.08);
+
+                // 第2音 (クン) - 高速時は間隔を詰める
+                const delay2 = isFast ? 0.08 : 0.15;
+                const dur2 = isFast ? 0.1 : 0.2;
+                const o2 = this.ctx.createOscillator(), g2 = this.ctx.createGain();
+                o2.connect(g2); g2.connect(this.ctx.destination);
+                o2.type = 'sine';
+                o2.frequency.setValueAtTime(50, t + delay2);
+                o2.frequency.exponentialRampToValueAtTime(30, t + delay2 + dur2);
+                g2.gain.setValueAtTime(0.6, t + delay2);
+                g2.gain.exponentialRampToValueAtTime(0.001, t + delay2 + dur2);
+                o2.start(t + delay2); o2.stop(t + delay2 + dur2);
+            },
+            updateHeartbeat: function(r) { 
+                if(state.positions.length === 0 || r <= 0) {
+                    this.stopHeartbeat();
+                    return;
+                }
+
+                let i = 0;
+                const rv = parseFloat(r);
+                if (rv >= 500) i = 1200;      // 500%以上：穏やかな鼓動
+                else if (rv >= 300) i = 800;  // 300〜499%：すこし早い
+                else if (rv >= 150) i = 400;  // 150〜299%：早い
+                else i = 200;                 // 150%未満：非常に早い
+                
+                if (this.currentHeartbeatRate === i) return; 
+
+                this.stopHeartbeat();
+                this.currentHeartbeatRate = i;
+                this.playHeartbeat(); 
+                this.heartbeatInterval = setInterval(() => this.playHeartbeat(), i);
+            },
+            stopHeartbeat: function() { 
+                if(this.heartbeatInterval) clearInterval(this.heartbeatInterval); 
+                this.heartbeatInterval = null; 
+                this.currentHeartbeatRate = 0;
+            },
+            playOrderSound: function() { if(!this.ctx)return; const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); o.type='triangle'; o.frequency.setValueAtTime(800,t); o.frequency.exponentialRampToValueAtTime(1200,t+0.1); g.gain.setValueAtTime(0.1,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.1); o.start(t); o.stop(t+0.1); },
+            playShockSound: function() { if(!this.ctx)return; const t=this.ctx.currentTime,o1=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),g=this.ctx.createGain(); o1.connect(g); o2.connect(g); g.connect(this.ctx.destination); o1.type='sawtooth';o1.frequency.setValueAtTime(50,t); o2.type='square';o2.frequency.setValueAtTime(51,t); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.5,t+0.1); g.gain.linearRampToValueAtTime(0,t+3.0); o1.start(t);o1.stop(t+3.0); o2.start(t);o2.stop(t+3.0); },
+            playMetal: function() { if(!this.ctx)return; const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); o.type='sine'; o.frequency.setValueAtTime(1500+Math.random()*500,t); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.1,t+0.01); g.gain.exponentialRampToValueAtTime(0.001,t+0.3); o.start(t); o.stop(t+0.3); },
+            playEjectSound: function() { if(!this.ctx)return; const t=this.ctx.currentTime,n=this.ctx.createBufferSource(),b=this.ctx.createBuffer(1,this.ctx.sampleRate*0.5,this.ctx.sampleRate),d=b.getChannelData(0); for(let i=0;i<b.length;i++)d[i]=Math.random()*2-1; n.buffer=b; const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(1000,t); f.frequency.linearRampToValueAtTime(100,t+0.2); const g=this.ctx.createGain(); g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.01,t+0.2); n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(t); const o=this.ctx.createOscillator(),og=this.ctx.createGain(); o.connect(og); og.connect(this.ctx.destination); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.1); og.gain.setValueAtTime(0.5,t); og.gain.exponentialRampToValueAtTime(0.01,t+0.15); o.start(t); o.stop(t+0.15); },
+            startFactoryBGM: function() { this.init(); if(!this.ctx)return; this.stopBGM(); this.stopFootsteps(); try { const b=this.ctx.createBuffer(1,2*this.ctx.sampleRate,this.ctx.sampleRate),d=b.getChannelData(0); for(let i=0;i<b.length;i++)d[i]=Math.random()*2-1; const n=this.ctx.createBufferSource(); n.buffer=b; n.loop=true; const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=600; const g=this.ctx.createGain(); g.gain.value=0.4; n.connect(f); f.connect(g); g.connect(this.ctx.destination); n.start(); this.bgmNodes.push({stop:()=>{try{n.stop()}catch(e){}},disconnect:()=>{try{n.disconnect();f.disconnect();g.disconnect();}catch(e){}}}); } catch(e){} },
+            stopBGM: function() { this.bgmNodes.forEach(n=>{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}); this.bgmNodes=[]; }
+        };
+
+        window.getBonus = function() {
+            const r = Math.random() * 100;
+            let sum = 0;
+            for (const b of BONUS_TYPES) {
+                sum += b.weight;
+                if (r < sum) return b;
+            }
+            return BONUS_TYPES[BONUS_TYPES.length - 1];
+        };
+
+        window.showNews = function(text) {
+            if(!els.newsTicker) return;
+            setText(els.newsTicker, text);
+            removeClass(els.newsTicker, 'hidden');
+            els.newsTicker.style.transform = 'translateY(0)';
+            if(state.newsTimer) clearTimeout(state.newsTimer);
+            state.newsTimer = setTimeout(() => {
+                if(els.newsTicker) {
+                    els.newsTicker.style.transform = 'translateY(50px)';
+                    setTimeout(() => addClass(els.newsTicker, 'hidden'), 500);
+                }
+            }, 3000);
+        };
+
+        let openingLines = [ "202X年 日本", "不景気だ。", "金がない。", "あてもなく街をプラプラ歩いていた。", "ふと、電柱の張り紙が目に入った。", "『急募！ ネジ検品作業』", "『日払い可・誰でも稼げます』", "俺は迷わず、そこに飛びついた。" ];
+        window.playOpening = function() { if(window.isOpeningPlaying)return; window.isOpeningPlaying=true; try{audio.init();}catch(e){} if(els.openingScreen.querySelector('p'))els.openingScreen.querySelector('p').style.display='none'; if(els.startPrompt)els.startPrompt.style.display='none'; let idx=0; if(els.openingScreen){ try{audio.startFootsteps();}catch(e){} els.openingScreen.onclick=()=>{ try{audio.init();}catch(e){} if(els.startPrompt)els.startPrompt.style.display='none'; if(idx>=openingLines.length){window.startGame();return;} els.openingText.innerHTML=`<span class="fade-in-text">${openingLines[idx].replace(/\n/g,'<br>')}</span>`; idx++; }; els.openingText.innerHTML=`<span class="fade-in-text">${openingLines[0].replace(/\n/g,'<br>')}</span>`; idx=1; } };
+        let spawnInterval = null;
+        let eventInterval = null;
+        window.startGame = function() {
+            try { audio.init(); audio.startFactoryBGM(); } catch(e) {}
+            if(els.openingScreen) els.openingScreen.style.display='none';
+            if(els.phase0) { els.phase0.classList.remove('hidden'); els.phase0.style.display='flex'; }
+            if(els.debugButtons) els.debugButtons.classList.remove('hidden');
+            state.phase = 0;
+            window.initTimeSystem();
+            if (spawnInterval) clearInterval(spawnInterval);
+            if (eventInterval) clearInterval(eventInterval);
+            spawnInterval = setInterval(window.spawnScrew, 600);
+            eventInterval = setInterval(() => {
+                if (state.phase !== 0) return;
+                if (Math.random() < 0.05 && !state.isRush) window.triggerRush();
+                if (Math.random() < 0.02) window.spawnGoldScrew();
+                if (Math.random() < 0.008) window.spawnWorstScrew();
+            }, 2000);
+        };
+        
+        function setText(el,t){if(el)el.textContent=t;} function setClass(el,c){if(el)el.className=c;} function addClass(el,c){if(el)el.classList.add(c);} function removeClass(el,c){if(el)el.classList.remove(c);}
+        
+        window.showModal = function(t,c,cl=true) { 
+            if(!els.overlay) return;
+            els.overlay.onclick = null;
+            els.overlay.className = "fixed inset-0 bg-black/90 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm";
+            els.overlay.classList.remove('hidden'); 
+            els.modalContent.className = "bg-stone-800 border-2 border-stone-600 p-6 rounded-2xl max-w-sm w-full shadow-[0_0_50px_rgba(0,0,0,0.8)] text-center flex flex-col max-h-[85vh]";
+            els.modalContent.innerHTML = `<h2 class="text-2xl font-black mb-4 text-white border-b border-stone-600 pb-3 tracking-tighter">${t}</h2><div class="text-gray-300 mb-6 text-left overflow-y-auto pr-2 flex-1 scrollbar-hide" style="scrollbar-width: none; -ms-overflow-style: none;">${c}</div>` + (cl?`<button id="modal-close-btn" class="bg-blue-600 hover:bg-blue-500 text-white font-black py-4 px-4 rounded-xl w-full active:scale-95 transition-all shadow-lg text-xl border-b-4 border-blue-800">閉じる</button>`:''); 
+            if(cl) {
+                const btn = document.getElementById('modal-close-btn');
+                if(btn) btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); els.overlay.classList.add('hidden'); };
+            }
+        };
+
+        window.addMoney = function(a) { state.money+=a; if(els.salaryDisplay)els.salaryDisplay.textContent=Math.floor(state.money).toLocaleString(); if(state.phase===0&&state.money>=HAPPY_END_AMOUNT&&!state.happyEndSeen)window.triggerHappyEnding(); };
+        window.triggerHappyEnding = function() { state.happyEndSeen=true; state.phase=-1; els.happyEndScreen.classList.remove('hidden'); };
+        window.continueEndlessWork = function() { els.happyEndScreen.classList.add('hidden'); state.phase=0; window.showModal("終わらない欲望", `<p class="mb-4">「そうか...まだ足りないか。<br>その欲望がある限り、君はこの工場（ループ）から逃れられない。」</p><button id="btn-back-to-work" class="bg-stone-600 w-full py-3 rounded text-white">作業に戻る</button>`, false); const btn=document.getElementById('btn-back-to-work'); if(btn) btn.onclick=()=>{els.overlay.classList.add('hidden'); state.phase=0;}; };
+        
+        window.triggerTradeEnding = function() { 
+            const finalScore = Math.floor(state.money);
+            const s = finalScore.toLocaleString(); 
+            if(els.tradeEndAmount){
+                els.tradeEndAmount.textContent = s; 
+                els.tradeEndAmount.className = "font-mono font-bold text-yellow-500 tracking-wider break-all"; 
+                if(s.length > 12) els.tradeEndAmount.classList.add("text-xl","md:text-3xl"); 
+                else if(s.length > 8) els.tradeEndAmount.classList.add("text-2xl","md:text-5xl"); 
+                else els.tradeEndAmount.classList.add("text-4xl","md:text-6xl"); 
+                els.tradeEndAmount.innerHTML += `<span class="${s.length > 8 ? 'text-sm md:text-xl' : 'text-xl md:text-2xl'} text-gray-500 ml-1 md:ml-2">円</span>`;
+            } 
+            if (els.overlay) addClass(els.overlay, 'hidden');
+            if (els.tradeEndScreen) els.tradeEndScreen.classList.remove('hidden');
+            state.phase = -1;
+            setTimeout(() => window.updateRanking(finalScore), 10);
+        };
+
+        window.updateRanking = function(newScore) {
+            const RANK_KEY = "trade_game_ranking";
+            let ranking = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+            const now = new Date();
+            const dateStr = `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+            const newRecord = { score: newScore, date: dateStr, isNew: true };
+            ranking.push(newRecord);
+            ranking.sort((a, b) => b.score - a.score);
+            ranking = ranking.slice(0, 10);
+            localStorage.setItem(RANK_KEY, JSON.stringify(ranking.map(r => ({...r, isNew: false}))));
+            if (els.rankingContainer) {
+                els.rankingContainer.innerHTML = ranking.map((r, i) => `
+                    <div class="ranking-item ${r.isNew ? 'new-record' : ''} flex justify-between items-center px-4 py-2 rounded text-sm font-mono text-white">
+                        <div class="flex items-baseline gap-3">
+                            <span class="text-gray-500 text-xs">${i + 1}</span>
+                            <span class="text-white font-bold">${r.score.toLocaleString()} <span class="text-[10px] text-gray-400 font-normal">円</span></span>
+                        </div>
+                        <span class="text-[10px] text-gray-500">${r.date}</span>
+                    </div>
+                `).join('');
+            }
+        };
+        
+        window.checkRetireCondition = function() { 
+            if (state.money >= 1000000) {
+                window.triggerTradeEnding(); 
+            } else {
+                if (els.overlay) addClass(els.overlay, 'hidden');
+                window.retireFromMarket(); 
+            }
+        };
+        
+        window.startNextContract = function() {
+            if (els.overlay) els.overlay.classList.add('hidden');
+            requestAnimationFrame(() => {
+                const now = new Date(state.gameDate);
+                const sq = new Date(now);
+                sq.setDate(now.getDate() + SQ_DAYS_LIMIT);
+                sq.setHours(15, 0, 0, 0); 
+                state.sqDate = sq;
+                if (els.phaseA) els.phaseA.classList.remove('sq-danger'); 
+                const pattern = macroPatterns[Math.floor(Math.random() * macroPatterns.length)];
+                state.scenarioQueue = [...pattern];
+                state.currentScenario = null;
+                state.pattern = null;
+                window.initMarket();
+            });
+        };
+
+        window.debugSkipToPreSQ = function() { if (state.phase !== 1) { state.money = 300000; window.enterPhaseA(); } const t = new Date(state.sqDate); t.setHours(t.getHours() - 9); state.gameDate = t; window.updateMarketHeader(); addClass(els.flashOverlay, 'bg-white'); addClass(els.flashOverlay, 'opacity-50'); setTimeout(() => { removeClass(els.flashOverlay, 'bg-white'); removeClass(els.flashOverlay, 'opacity-50'); }, 100); window.showFloatText(window.innerWidth/2, window.innerHeight/2, "WARP to SQ!!", "text-orange-500 font-black text-4xl", true); };
+
+        window.checkWorkShift = function() { const h=state.gameDate.getHours(); if(state.phase===0&&h===8&&state.lastSirenHour!==h){audio.playSiren();state.lastSirenHour=h;} if(h!==8&&h!==17&&h!==22){if(state.lastSirenHour!==-1&&state.lastSirenHour!==h){}} if(h>=22||h<8){window.triggerSleepMode();return;} if(h>=18){const p=OVERTIME_PRICE*state.wageMultiplier;if(currentUnitPrice!==p){currentUnitPrice=p;window.updateStatusDisplay(`残業中 (${p}円)`,"bg-red-900 text-red-200 border-red-700");els.phase0.style.backgroundColor="#2a1515";}}else{const p=BASE_PRICE*state.wageMultiplier;if(currentUnitPrice!==p){currentUnitPrice=p;window.updateStatusDisplay(`定時勤務 (${currentUnitPrice}円)`,"bg-blue-900 text-blue-200 border-blue-700");els.phase0.style.backgroundColor="";}} };
+        window.triggerSleepMode = function() { state.phase=2; state.dayCount++; els.dayCountDisplay.textContent=state.dayCount; els.sleepOverlay.style.opacity='1'; setTimeout(()=>{state.gameDate.setDate(state.gameDate.getDate()+1);state.gameDate.setHours(8,0,0,0);state.lastSirenHour=-1;window.updateClockDisplay();window.updateSkyAndWindow();currentUnitPrice=BASE_PRICE*state.wageMultiplier;window.updateStatusDisplay(`定時勤務 (${currentUnitPrice}円)`,"bg-blue-900 text-blue-200 border-blue-700");els.phase0.style.backgroundColor="";window.handleMorningEvents(()=>{els.sleepOverlay.style.opacity='0';state.phase=0;});},2000); };
+        window.takeMeal = function(name, icon) { if (state.money < MEAL_PRICE) { window.triggerGameOverDebt(name); return; } window.addMoney(-MEAL_PRICE); window.showFloatText(window.innerWidth/2, window.innerHeight/2, `${name}代 -${MEAL_PRICE}円`, "text-red-400 font-bold text-3xl", true); };
+        window.checkMeals = function(p, c) { if (p.getHours() < 12 && c.getHours() >= 12) window.takeMeal("昼食", "🍱"); if (p.getHours() < 19 && c.getHours() >= 19) window.takeMeal("夜食", "🍙"); };
+        window.triggerGameOverDebt = function(n) { state.phase = -1; window.showModal("GAME OVER", `<div class="text-red-500 font-bold text-5xl mb-4">解雇</div><p>${n}代も払えないのか。</p><button onclick="location.reload()" class="bg-red-800 text-white w-full py-3 mt-4">最初から</button>`, false); };
+        window.initTimeSystem = function() { setInterval(() => { if (state.phase !== 0) return; const prev = new Date(state.gameDate); state.gameDate.setMinutes(state.gameDate.getMinutes() + 24); window.checkWorkShift(); window.checkMeals(prev, state.gameDate); window.updateClockDisplay(); window.updateSkyAndWindow(); }, 1000); };
+
+        window.handleMorningEvents = function(cb) { if(state.dayCount===4&&!state.canResign){window.showModal("試用期間終了", `<p>退職が可能になりました。</p><div class="flex gap-2 mt-4"><button id="btn-resign-now" class="flex-1 bg-red-800 py-2 rounded">退職する</button><button id="btn-keep-working" class="flex-1 bg-blue-800 py-2 rounded">働く</button></div>`,false); state.canResign=true; els.btnResign.classList.remove('hidden'); const b1=document.getElementById('btn-resign-now'); const b2=document.getElementById('btn-keep-working'); b1.onclick=()=>{window.confirmResignation();}; b2.onclick=()=>{els.overlay.classList.add('hidden');cb();}; return;} if(state.dayCount===11&&state.wageMultiplier===1){state.wageMultiplier=2;window.showModal("昇給", `<p>給料が2倍になりました。</p><button id="btn-thanks" class="bg-blue-800 w-full py-2 mt-2 rounded">感謝</button>`,false); const btn=document.getElementById('btn-thanks'); btn.onclick=()=>{els.overlay.classList.add('hidden');cb();}; return;} cb(); };
+        window.confirmResignation = function() { state.phase=-1; window.showModal("退職および投資家登録", `<p class="mb-2">現在資産: <span class="font-bold text-yellow-400">${Math.floor(state.money).toLocaleString()}円</span></p><p class="text-lg font-bold text-red-400 mb-2">「この程度の賃金では、人生を立て直すことは不可能だ」</p><p class="text-gray-300 text-sm mb-4">工場を退職し、専業投資家として市場に参加しますか？<br>※投資には元本を大きく上回る損失のリスクが伴います。</p><div class="flex flex-col gap-3 mt-4"><button id="btn-go-to-market" class="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-6 rounded shadow-lg transform transition hover:scale-105 border border-red-400">退職して市場へ参加する</button><button id="btn-stay-factory" class="bg-gray-700 hover:bg-gray-600 text-gray-400 font-bold py-2 px-6 rounded text-sm">労働を継続する</button></div>`,false); const b1=document.getElementById('btn-go-to-market'); const b2=document.getElementById('btn-stay-factory'); b1.onclick=()=>{window.enterPhaseA();}; b2.onclick=()=>{window.cancelResignation();}; };
+        window.cancelResignation = function() { els.overlay.classList.add('hidden'); if(els.sleepOverlay)els.sleepOverlay.style.opacity='0'; const h=state.gameDate.getHours(); if(h>=22||h<8){state.gameDate.setHours(8,0,0,0);if(h>=22)state.gameDate.setDate(state.gameDate.getDate()+1);window.updateClockDisplay();window.updateSkyAndWindow();} state.phase=0; try{audio.startFactoryBGM();}catch(e){} };
+        window.updateStatusDisplay = function(t,c) { els.workStatus.className=`text-xs px-3 py-1 rounded border font-bold shadow ${c}`; els.workStatus.textContent=t; els.unitPriceDisplay.textContent=`+${currentUnitPrice}円`; };
+        window.updateClockDisplay = function() { const m=String(state.gameDate.getMonth()+1).padStart(2,'0'),d=String(state.gameDate.getDate()).padStart(2,'0'),h=String(state.gameDate.getHours()).padStart(2,'0'),mi=String(state.gameDate.getMinutes()).padStart(2,'0'); if(els.dateDisplay) els.dateDisplay.textContent=`202X/${m}/${d}`; if(els.timeDisplay) els.timeDisplay.textContent=`${h}:${mi}`; };
+        window.updateSkyAndWindow = function() { const h=state.gameDate.getHours(); let bg="bg-indigo-900",sY=100; if(h>=5&&h<7)bg="bg-orange-300"; else if(h>=7&&h<16)bg="bg-blue-400"; else if(h>=16&&h<19)bg="bg-purple-500"; els.skyBg.className=`w-full h-full sky-gradient relative ${bg}`; if(h>=6&&h<18){els.celestialObj.style.backgroundColor="#FCD34D";els.celestialObj.style.boxShadow="0 0 15px yellow";sY=100-Math.sin((h-6)/12*Math.PI)*80;}else{els.celestialObj.style.backgroundColor="#F3F4F6";els.celestialObj.style.boxShadow="0 0 10px white"; let t=h>=18?h-18:h+6;sY=100-Math.sin(t/12*Math.PI)*80;} els.celestialObj.style.top=`${sY}%`; els.celestialObj.style.left=`${(h>=6&&h<18?(h-6)/12:(h>=18?h-18:h+6)/12)*100}%`; };
+       // ネジを生成する関数
+        window.spawnScrew = function() { 
+            if (state.phase !== 0) return; 
+            const isBad = Math.random() < 0.15; 
+            const screw = document.createElement('div'); 
+            screw.className = 'absolute w-16 h-16 cursor-grab screw flex items-center justify-center select-none touch-none z-20'; 
+            screw.style.left = '-80px'; 
+            screw.dataset.type = isBad ? 'bad' : 'good'; 
+            const gradId = 'g-'+Math.random().toString(36).substr(2,9); 
+            const rot = Math.random()*360; 
+            const c = isBad ? {m:'#7F1D1D',d:'#450A0A',l:'#991B1B'} : {m:'#D1D5DB',d:'#4B5563',l:'#F9FAFB'}; 
+            screw.innerHTML = `<svg viewBox="0 0 64 64" class="w-full h-full" style="transform:rotate(${rot}deg)"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="${c.d}"/><stop offset="50%" stop-color="${c.l}"/><stop offset="100%" stop-color="${c.d}"/></linearGradient></defs><rect x="24" y="20" width="16" height="40" rx="2" fill="url(#${gradId})"/><path d="M24 28L40 24M24 36L40 32M24 44L40 40M24 52L40 48" stroke="${c.d}" stroke-width="2" opacity="0.6"/><circle cx="32" cy="16" r="14" fill="url(#${gradId})" stroke="${c.d}" stroke-width="1"/><path d="M24 16L40 16M32 8L32 24" stroke="#78350F" stroke-width="4" stroke-linecap="round" opacity="0.8"/><path d="M24 16L40 16M32 8L32 24" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"/></svg>`; 
+            els.belt.appendChild(screw); 
+            const anim = screw.animate([{transform:'translateX(0)'},{transform:`translateX(${window.innerWidth+100}px)`}], {duration: state.isRush ? 2000 : 3000, easing: 'linear'}); 
+            anim.onfinish = function() { if(screw.parentNode) { if(!screw.dataset.checked) { if(screw.dataset.type === 'good') { state.combo = 0; window.updateCombo(0); window.showFloatText(window.innerWidth - 80, screw.getBoundingClientRect().top, "Miss...", "text-gray-500 font-bold"); } else if(screw.dataset.type === 'bad') { window.applyBadPenalty(); } } screw.remove(); } }; 
+            window.setupInteraction(screw, anim); 
+        };
+        window.spawnGoldScrew = function() { const screw = document.createElement('div'); screw.className = 'absolute w-20 h-20 cursor-grab screw flex items-center justify-center animate-pulse z-30 touch-none'; screw.style.left = '-80px'; screw.dataset.type = 'gold'; const gradId = 'gg-'+Math.random().toString(36).substr(2,9); const rot = Math.random()*360; const strokeColor = "#78350F"; const lightColor = "rgba(255,255,255,0.6)"; screw.innerHTML = `<svg viewBox="0 0 64 64" class="w-full h-full" style="transform:rotate(${rot}deg)"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B45309"/><stop offset="50%" stop-color="#FCD34D"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect x="24" y="20" width="16" height="40" rx="2" fill="url(#${gradId})"/><path d="M24 28L40 24M24 36L40 32M24 44L40 40M24 52L40 48" stroke="${strokeColor}" stroke-width="2" opacity="0.6"/><circle cx="32" cy="16" r="14" fill="url(#${gradId})" stroke="${strokeColor}" stroke-width="1"/><path d="M24 16L40 16M32 8L32 24" stroke="#78350F" stroke-width="4" stroke-linecap="round" opacity="0.8"/><path d="M24 16L40 16M32 8L32 24" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"/></svg>`; els.belt.appendChild(screw); const anim = screw.animate([{transform:'translateX(0)'},{transform:`translateX(${window.innerWidth+100}px)`}], {duration:1500, easing:'linear'}); anim.onfinish = () => { if(screw.parentNode) screw.remove(); }; window.setupInteraction(screw, anim); };
+        window.spawnWorstScrew = function() { const screw = document.createElement('div'); screw.className = 'absolute w-20 h-20 cursor-grab screw flex items-center justify-center animate-pulse z-30 touch-none'; screw.style.left = '-80px'; screw.dataset.type = 'worst'; const gradId = 'gw-'+Math.random().toString(36).substr(2,9); const rot = Math.random()*360; const strokeColor = "#4C1D95"; const lightColor = "rgba(255,0,0,0.6)"; screw.innerHTML = `<svg viewBox="0 0 64 64" class="w-full h-full" style="transform:rotate(${rot}deg)"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#000"/><stop offset="50%" stop-color="#7F1D1D"/><stop offset="100%" stop-color="#000"/></linearGradient></defs><rect x="24" y="20" width="16" height="40" rx="2" fill="url(#${gradId})"/><path d="M24 28L40 24M24 36L40 32M24 44L40 40M24 52L40 48" stroke="${strokeColor}" stroke-width="2" opacity="0.6"/><circle cx="32" cy="16" r="14" fill="url(#${gradId})" stroke="${strokeColor}" stroke-width="1"/><path d="M24 16L40 16M32 8L32 24" stroke="#78350F" stroke-width="4" stroke-linecap="round" opacity="0.8"/><path d="M24 16L40 16M32 8L32 24" stroke="${lightColor}" stroke-width="2" stroke-linecap="round"/></svg>`; els.belt.appendChild(screw); const anim = screw.animate([{transform:'translateX(0)'},{transform:`translateX(${window.innerWidth+100}px)`}], {duration:1800, easing:'linear'}); anim.onfinish = () => { if(screw.parentNode) { if(!screw.dataset.checked) window.applyWorstPenalty(); screw.remove(); }}; window.setupInteraction(screw, anim); };
+        window.applyWorstPenalty = function() { const penalties = [10000, 100000, 300000]; const amount = penalties[Math.floor(Math.random() * penalties.length)]; window.addMoney(-amount); if(els.phase0) els.phase0.classList.add('shake'); if(els.flashOverlay) els.flashOverlay.classList.add('flash-red'); setTimeout(()=>{ if(els.phase0) els.phase0.classList.remove('shake'); if(els.flashOverlay) els.flashOverlay.classList.remove('flash-red') },800); window.showModal("損害賠償請求", `<p class="text-red-500 font-bold mb-4">致命的な不良品を見逃しました。</p><p>取引先から巨額の賠償請求が届いています。</p><p class="text-4xl font-black text-red-600 mt-4">-${amount.toLocaleString()}円</p>`, true); };
+
+        window.applyBadPenalty = function() { window.addMoney(BAD_PENALTY); if(els.phase0) els.phase0.classList.add('shake'); if(els.flashOverlay) els.flashOverlay.classList.add('flash-red'); setTimeout(()=>{ if(els.phase0) els.phase0.classList.remove('shake'); if(els.flashOverlay) els.flashOverlay.classList.remove('flash-red') },500); state.combo=0; window.updateCombo(0); window.showFloatText(window.innerWidth/2, window.innerHeight/2, `${BAD_PENALTY}円`, "text-red-600 font-black text-4xl", true); };
+        window.setupInteraction = function(el, anim) { let isDragging=false; el.onpointerdown = e => { if(el.dataset.type!=='bad' && el.dataset.type!=='worst'){ e.preventDefault(); window.checkClick(el,anim); return; } e.preventDefault(); isDragging=true; el.classList.add('dragging'); el.setPointerCapture(e.pointerId); anim.pause(); }; el.onpointermove = e => { if(isDragging) { e.preventDefault(); const r=els.belt.getBoundingClientRect(); el.style.transform=`translate(${e.clientX-r.left-32}px,${e.clientY-r.top-32}px)`; }}; el.onpointerup = e => { if(!isDragging)return; isDragging=false; el.classList.remove('dragging'); el.releasePointerCapture(e.pointerId); const r=els.belt.getBoundingClientRect(); if(e.clientY<r.top||e.clientY>r.bottom) { el.dataset.checked=true; if(el.dataset.type === 'worst') { audio.playEjectSound(); const bonus = 5000; window.addMoney(bonus); window.showFloatText(e.clientX,e.clientY,`危機回避！ +${bonus}円`,"text-purple-400 font-bold text-xl"); } else { audio.playEjectSound(); window.addMoney(BAD_EJECT_BONUS); window.showFloatText(e.clientX,e.clientY,`+${BAD_EJECT_BONUS}円`,"text-cyan-400 font-bold text-xl"); } el.remove(); } else { el.style.transform=''; anim.play(); } }; };
+        window.checkClick = function(el, anim) { if(el.dataset.checked)return; el.dataset.checked=true; anim.pause(); if(el.dataset.type==='good') { audio.playMetal(); state.combo++; if(state.combo>5) window.updateCombo(state.combo); const comboBonus = Math.floor(state.combo / 10) * 10; const finalAmount = currentUnitPrice + comboBonus; window.addMoney(finalAmount); let floatText = `+${finalAmount}円`; let textClass = "text-yellow-400"; if (comboBonus > 0) { floatText = `+${finalAmount}円 (Combo!)`; textClass = "text-orange-400 font-bold text-xl"; } window.showFloatText(el.getBoundingClientRect().left, el.getBoundingClientRect().top, floatText, textClass); setTimeout(()=>el.remove(),100); clickCountForThought++; const randomThreshold = Math.floor(Math.random() * 4) + 3; if (clickCountForThought >= randomThreshold) { window.showThoughtText(el.getBoundingClientRect().left, el.getBoundingClientRect().top); clickCountForThought = 0; } } else if(el.dataset.type==='gold') { audio.playMetal(); const bonus = window.getBonus(); window.addMoney(bonus.amount); window.showModal("臨時収入", `<p class="mb-2 text-yellow-300 font-bold">${bonus.name}</p><p class="text-3xl">+${bonus.amount.toLocaleString()}円</p>`); el.remove(); } };
+        window.showThoughtText = function(x, y) { const text = thoughtTexts[Math.floor(Math.random() * thoughtTexts.length)]; const bubble = document.createElement('div'); bubble.className = 'thought-bubble'; bubble.textContent = text; const offsetX = (Math.random() - 0.5) * 50; const offsetY = -40 - Math.random() * 20; bubble.style.left = `${x + offsetX}px`; bubble.style.top = `${y + offsetY}px`; document.body.appendChild(bubble); setTimeout(() => { bubble.remove(); }, 3000); };
+        window.showFloatText = function(x,y,t,c,center=false) { const d=document.createElement('div'); d.className=`coin-effect ${c}`; d.textContent=t; if(center) { d.style.left="50%"; d.style.top="50%"; d.style.transform="translate(-50%,-50%)"; } else { d.style.left=`${x}px`; d.style.top=`${y}px`; } document.body.appendChild(d); setTimeout(()=>d.remove(),1000); };
+        window.updateCombo = function(c) { if(c>5) { els.comboDisplay.classList.remove('hidden'); els.comboCount.textContent=c; } else els.comboDisplay.classList.add('hidden'); };
+        window.triggerRush = function() { 
+            state.isRush = true; 
+            const reason = "警告：コンベア制御不能"; 
+            const overlay = document.createElement('div');
+            overlay.className = "rush-alert";
+            overlay.id = "rush-alert-overlay";
+            overlay.innerHTML = `<div class="text-red-500 font-black text-xl md:text-4xl bg-black/95 px-6 py-8 rounded-xl border-4 border-red-600 shadow-[0_0_50px_red] animate-pulse text-center">${reason}</div>`;
+            document.body.appendChild(overlay);
+            
+            if(els.belt) els.belt.classList.add('rush'); 
+            const rushInt = setInterval(window.spawnScrew, 300); 
+            setTimeout(() => { 
+                state.isRush = false; 
+                clearInterval(rushInt); 
+                if(els.comboDisplay) els.comboDisplay.classList.add('hidden'); 
+                if(els.belt) els.belt.classList.remove('rush'); 
+                const oldOverlay = document.getElementById('rush-alert-overlay');
+                if(oldOverlay) oldOverlay.remove();
+            }, 5000); 
+        };
+
+        window.enterPhaseA = function() {
+            audio.stopBGM();
+            if (Math.floor(state.money) < BASE_MARGIN) { 
+                window.showModal("証券取引所：門前払い", 
+                    `<p class="text-red-500 font-bold mb-2">【重要】必要証拠金不足のお知らせ</p>
+                    <p class="text-gray-300 text-sm mb-4">誠に恐縮ながら、現在のお客様の総資産（<span class="text-yellow-400">${Math.floor(state.money).toLocaleString()}円</span>）では、市場への参入要件を満たしておりません。<br>
+                    当取引所での取引には、最低でも<span class="text-red-400">${BASE_MARGIN.toLocaleString()}円</span>の証拠金が必要となります。<br>再度ご資金を準備の上、お越しください。</p>
+                    <button id="btn-back-to-factory" class="bg-stone-600 hover:bg-stone-500 text-white font-bold py-3 px-6 rounded w-full">労働に戻る</button>`, 
+                    false
+                );
+                const btn=document.getElementById('btn-back-to-factory');
+                if(btn) btn.onclick=()=>{window.cancelResignation();};
+                return; 
+            }
+
+            if (state.money <= 0) { window.showModal("GAME OVER", `<div class="text-red-500 font-bold text-5xl mb-4">破産</div><p>借金を抱えたまま相場には入れません。<br>出直してきてください。</p><button id="btn-return-factory" class="bg-stone-600 text-white w-full py-3 mt-4 rounded mb-2">工場に戻ってやり直す</button>`, false); const btn=document.getElementById('btn-return-factory'); if(btn) btn.onclick=()=>{window.returnToFactory();}; return; }
+            els.overlay.classList.add('hidden');
+            els.phase0.style.display = 'none';
+            els.phaseA.classList.remove('hidden');
+            els.phaseA.style.display = 'flex';
+            state.phase = 1;
+            els.assetDisplay.textContent = Math.floor(state.money).toLocaleString();
+
+            const now = new Date(state.gameDate);
+            const sq = new Date(now);
+            sq.setDate(now.getDate() + SQ_DAYS_LIMIT);
+            sq.setHours(15, 0, 0, 0); 
+            state.sqDate = sq;
+
+            state.tickInCandle = 0; state.ticksPerCandle = 15; state.pattern = null; state.patternStep = 0; state.patternCounter = 0; state.storedEnergy = 0; state.currentMargin = BASE_MARGIN; state.interventionCooldown = 0; state.positions = []; state.limitOrders = [];
+            
+            const pattern = macroPatterns[Math.floor(Math.random() * macroPatterns.length)];
+            state.scenarioQueue = [...pattern];
+            state.currentScenario = null;
+
+            setText(els.panelMarginReq, state.currentMargin.toLocaleString());
+
+            if (state.marketInterval) clearInterval(state.marketInterval);
+            window.initMarket(); window.initMarketTime(); window.updateOrderUI(); 
+        };
+
+        window.returnToFactory = function() {
+            els.overlay.classList.add('hidden');
+            state.money = 0; state.phase = 0; state.combo = 0; state.isRush = false; 
+            if(els.salaryDisplay) els.salaryDisplay.textContent = Math.floor(state.money).toLocaleString();
+            window.updateStatusDisplay("定時勤務 (50円)", "bg-stone-900 text-stone-200 border-stone-600");
+            if (state.marketInterval) clearInterval(state.marketInterval);
+            if (state.timeInterval) clearInterval(state.timeInterval);
+            audio.stopHeartbeat(); audio.startFactoryBGM();
+            els.phaseA.classList.add('hidden'); els.phaseA.style.display = 'none';
+            els.phase0.classList.remove('hidden'); els.phase0.style.display = 'flex';
+            if(els.sqText) els.sqText.className = "text-gray-400 font-mono";
+            els.phaseA.classList.remove('sq-danger');
+            if(els.newsTicker) els.newsTicker.classList.add('hidden');
+        };
+        
+        window.retireFromMarket = function() {
+            els.overlay.classList.add('hidden');
+            state.phase = 0; state.combo = 0; state.isRush = false;
+            if (state.marketInterval) clearInterval(state.marketInterval);
+            if (state.timeInterval) clearInterval(state.timeInterval);
+            audio.stopHeartbeat(); 
+            audio.startFactoryBGM();
+            els.phaseA.classList.add('hidden'); els.phaseA.style.display = 'none';
+            els.phase0.classList.remove('hidden'); els.phase0.style.display = 'flex';
+            if(els.sqText) els.sqText.className = "text-gray-400 font-mono";
+            els.phaseA.classList.remove('sq-danger');
+            if(els.salaryDisplay) els.salaryDisplay.textContent = Math.floor(state.money).toLocaleString();
+            if(els.newsTicker) els.newsTicker.classList.add('hidden');
+        };
+
+        window.initMarketTime = function() {
+            if (state.timeInterval) clearInterval(state.timeInterval);
+            state.timeInterval = setInterval(() => {
+                if (state.phase !== 1) return;
+                const diffMs = state.sqDate - state.gameDate;
+                let timeToAdd = 15; 
+                state.gameDate.setMinutes(state.gameDate.getMinutes() + timeToAdd);
+                window.updateMarketHeader();
+            }, 100);
+        };
+
+        window.updateMarketHeader = function() {
+            const mRaw = state.gameDate.getMonth() + 1;
+            const mm = String(mRaw).padStart(2,'0');
+            const dd = String(state.gameDate.getDate()).padStart(2,'0');
+            const hh = String(state.gameDate.getHours()).padStart(2,'0');
+            const min = String(state.gameDate.getMinutes()).padStart(2,'0');
+            setText(els.marketTimeDisplay, `${mm}/${dd} ${hh}:${min}`);
+
+            // 限月表示の更新
+            let contractMonth = 12;
+            if (mRaw <= 3) contractMonth = 3;
+            else if (mRaw <= 6) contractMonth = 6;
+            else if (mRaw <= 9) contractMonth = 9;
+            else contractMonth = 12;
+            setText(els.contractMonthDisplay, `${contractMonth}月限`);
+
+            const diffMs = state.sqDate - state.gameDate;
+            if (diffMs <= 0) { setText(els.sqTimer, "00日 00:00"); window.handleSQSettlement(); return; }
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            setText(els.sqTimer, `${String(diffDays).padStart(2,'0')}日 ${String(diffHours).padStart(2,'0')}h`);
+            if (els.sqText) {
+                if (diffDays < 1) { setClass(els.sqText, "text-red-500 font-black animate-pulse"); setClass(els.sqTimer, "text-red-200 font-bold"); addClass(els.phaseA, 'sq-danger'); state.ticksPerCandle = 5; } 
+                else if (diffDays < 10) { setClass(els.sqText, "text-yellow-500 font-bold"); setClass(els.sqTimer, "text-yellow-200 font-bold"); } 
+                else { setClass(els.sqText, "text-gray-400 font-mono"); setClass(els.sqTimer, "text-white font-bold"); }
+            }
+        };
+
+        window.handleSQSettlement = function() {
+            if (state.positions.length > 0) {
+                window.closePosition();
+            }
+            let pnl = 0;
+            if (state.positions.length > 0) {
+                state.positions.forEach(pos => {
+                    const current = state.marketPrice;
+                    const diff = pos.type === 'buy' ? (current - pos.price) : (pos.price - current);
+                    pnl += diff * pos.size * TICK_VALUE;
+                });
+                window.closePosition();
+            }
+            if (state.money <= 0) { 
+                window.forceClose("特別清算（SQ）による資産全喪失"); 
+            } else {
+                let title = "特別清算指数（SQ）決済完了", message = "", btnColor = "bg-blue-600 hover:bg-blue-500";
+                if (pnl >= 500000) {
+                    message = `<p class="text-yellow-400 font-bold text-2xl mb-2">運用益確定: +${Math.floor(pnl).toLocaleString()}円</p><p class="text-gray-300">巨額の利益が口座に反映されました。<br>ネジ一本の価値がひどく虚しく感じられます。これが市場（マーケット）の力です。</p>`;
+                } else if (pnl > 0) {
+                    message = `<p class="text-green-400 font-bold text-xl mb-2">運用益確定: +${Math.floor(pnl).toLocaleString()}円</p><p class="text-gray-300">今期間の取引は黒字で終了しました。<br>しかし、次期の相場環境における収益性を保証するものではありません。</p>`;
+                } else if (pnl < -300000) {
+                    message = `<p class="text-red-500 font-bold text-2xl mb-2">運用損確定: ${Math.floor(pnl).toLocaleString()}円</p><p class="text-gray-300">致命的な損失を計上しました。再起は困難を極めるでしょう。<br>市場は常に非情であり、個人の事情を顧みることはありません。</p>`;
+                    btnColor = "bg-red-900 hover:bg-red-800";
+                } else if (pnl < 0) {
+                    message = `<p class="text-red-400 font-bold text-xl mb-2">運用損確定: ${Math.floor(pnl).toLocaleString()}円</p><p class="text-gray-300">取引の結果、資産が減少しました。感情的なトレードはさらなる損失を招く恐れがあります。<br>客観的な分析を推奨します。</p>`;
+                    btnColor = "bg-yellow-700 hover:bg-yellow-600";
+                } else {
+                    message = `<p class="text-gray-300">「休むも相場」という格言がございます。<br>しかし、お客様が費やした時間は二度と戻りません。</p>`;
+                }
+                message += `
+                    <div class="flex flex-col gap-3 mt-6 pointer-events-auto">
+                        <button id="btn-next-sq" class="${btnColor} text-white font-bold py-4 px-6 rounded shadow-lg transform transition hover:scale-105 border border-white/20 active:scale-95 text-lg">
+                            次の限月へ (修羅の道)
+                        </button>
+                        <button id="btn-retire-game" class="bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-3 px-6 rounded shadow-lg transform transition hover:scale-105 border border-gray-500 active:scale-95">
+                            引退する (ランキング表示して終了)
+                        </button>
+                    </div>
+                `;
+                window.showModal(title, message, false);
+                const b1 = document.getElementById('btn-next-sq');
+                const b2 = document.getElementById('btn-retire-game');
+                if(b1) b1.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.startNextContract(); };
+                if(b2) b2.onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.checkRetireCondition(); };
+            }
+        };
+
+        window.startNextContract = function() {
+            if (els.overlay) els.overlay.classList.add('hidden');
+            requestAnimationFrame(() => {
+                const now = new Date(state.gameDate);
+                const sq = new Date(now);
+                sq.setDate(now.getDate() + SQ_DAYS_LIMIT);
+                sq.setHours(15, 0, 0, 0); 
+                state.sqDate = sq;
+                if (els.phaseA) els.phaseA.classList.remove('sq-danger'); 
+                const pattern = macroPatterns[Math.floor(Math.random() * macroPatterns.length)];
+                state.scenarioQueue = [...pattern];
+                state.currentScenario = null;
+                state.pattern = null;
+                window.initMarket();
+            });
+        };
+
+        window.toggleIndicator = function(type) {
+            state.indicators[type] = !state.indicators[type];
+            const btn = type === 'sma' ? els.btnToggleSma : (type === 'bb' ? els.btnToggleBb : els.btnToggleEma);
+            if (state.indicators[type]) addClass(btn, 'active');
+            else removeClass(btn, 'active');
+        };
+
+        window.triggerShockEvent = function() {
+            if (state.shockMode) return;
+            const shockTypes = [ { name: "AIバブル崩壊か？", bias: -0.5 }, { name: "大口の踏み上げか？", bias: 0.3 } ];
+            const countryCodes = ["ウォール街テロ発生", "CHAINA経済崩壊", "JAPAN大地震", "NY大停電", "IN", "FR大暴動発生", "RU",];
+            const randomCountry = countryCodes[Math.floor(Math.random() * countryCodes.length)];
+            const isPositive = Math.random() < 0.2; 
+            shockTypes.push({ name: `${randomCountry}-Shock`, bias: isPositive ? 0.7 : -0.7 });
+            const shock = shockTypes[Math.floor(Math.random() * shockTypes.length)];
+            state.shockMode = { ...shock, duration: 200 }; 
+            audio.playShockSound();
+            const vagueSuffixes = [ "の可能性...？", "との噂...？", "の兆候か...？", "が発生か...？", "の懸念が浮上...？", "という観測も...？" ];
+            const suffix = vagueSuffixes[Math.floor(Math.random() * vagueSuffixes.length)];
+            window.showNews(`【速報】 ${shock.name} ${suffix}`);
+            state.marketPhase = 'Arashi'; state.phaseCounter = 300; state.trendDirection = shock.bias > 0 ? 1 : -1;
+        };
+
+        window.endShockEvent = function() {
+            state.shockMode = null;
+        };
+        
+        window.calculateDynamicMargin = function() {
+            let mult = state.marketVol;
+            if (state.shockMode) mult *= 2.0;
+            let newMargin = Math.floor(BASE_MARGIN * Math.max(1.0, mult));
+            if (newMargin < 150000) newMargin = 150000; 
+            if (newMargin > MAX_MARGIN) newMargin = MAX_MARGIN;
+            newMargin = Math.ceil(newMargin / 1000) * 1000;
+            return newMargin;
+        };
+
+        // --- Micro Scenarios (パーツ) ---
+        const microScenarios = {
+            'LIGHTNING_BULL': { steps: [{ type: 'bull', duration: [2, 3], strength: 15.0 }] },
+            'LIGHTNING_BEAR': { steps: [{ type: 'bear', duration: [2, 3], strength: 15.0 }] },
+            'RANGE': { steps: [{ type: 'range', duration: [20, 40], strength: 0.05 }] },
+            'RANGE_WILD': { steps: [{ type: 'range', duration: [15, 30], strength: 0.3 }] },
+            'BULL_SLOW': { steps: [{ type: 'bull', duration: [30, 50], strength: 0.8 }] },
+            'BULL_FAST': { steps: [{ type: 'bull', duration: [10, 20], strength: 2.5 }] },
+            'BEAR_SLOW': { steps: [{ type: 'bear', duration: [30, 50], strength: 0.8 }] },
+            'BEAR_FAST': { steps: [{ type: 'bear', duration: [10, 20], strength: 3.0 }] },
+            'CRASH': { steps: [{ type: 'bear', duration: [5, 10], strength: 8.0 }] }, 
+            'ROCKET': { steps: [{ type: 'bull', duration: [5, 10], strength: 8.0 }] }, 
+            'REVERSAL_V': { steps: [{ type: 'bear', duration: [5, 10], strength: 3.0 }, { type: 'bull', duration: [10, 20], strength: 2.0 }] },
+            'REVERSAL_A': { steps: [{ type: 'bull', duration: [5, 10], strength: 3.0 }, { type: 'bear', duration: [10, 20], strength: 2.0 }] }
+        };
+
+        // --- Macro Scenarios (構築) ---
+        const macroPatterns = [
+            ['LIGHTNING_BULL', 'RANGE_WILD', 'LIGHTNING_BEAR', 'RANGE'], // 爆速往復ビンタ
+            ['RANGE', 'BULL_SLOW', 'LIGHTNING_BULL', 'BEAR_FAST'], // 追っかけ殺し
+            ['RANGE', 'BULL_SLOW', 'BULL_FAST', 'RANGE_WILD', 'BEAR_FAST'], // 王道バブル崩壊
+            ['BEAR_SLOW', 'BEAR_FAST', 'RANGE', 'BULL_SLOW', 'ROCKET'], // セリクラからの復活
+            ['RANGE', 'RANGE', 'RANGE_WILD', 'RANGE', 'RANGE'], // 永遠のヨコヨコ（地獄）
+            ['BULL_FAST', 'RANGE_WILD', 'BEAR_SLOW', 'RANGE', 'BULL_SLOW'], // 高値掴み殺し
+            ['BEAR_FAST', 'REVERSAL_V', 'BULL_SLOW', 'RANGE', 'BEAR_SLOW'], // V字回復
+            ['RANGE', 'BULL_SLOW', 'BEAR_SLOW', 'BULL_FAST', 'CRASH'] // 乱高下
+        ];
+
+        const candleTypes = [ { name: 'Normal', weight: 40 }, { name: 'Doji', weight: 20 }, { name: 'Harami', weight: 20 }, { name: 'Fake', weight: 15 }, { name: 'Trend', weight: 5 } ];
+        window.getNextCandleType = function() { const r = Math.random() * 100; let sum = 0; for (const t of candleTypes) { sum += t.weight; if (r < sum) return t.name; } return 'Normal'; };
+
+        window.updateOrderUI = function() {
+            try {
+                const max = (state.currentMargin > 0 && state.money > 0) ? Math.floor(state.money / state.currentMargin) : 0;
+                setText(els.panelMaxLot, max);
+                const isError = state.orderLot > max;
+                if (els.inputLot) { if (isError) { addClass(els.inputLot, 'text-red-500'); removeClass(els.inputLot, 'text-white'); } else { removeClass(els.inputLot, 'text-red-500'); addClass(els.inputLot, 'text-white'); } }
+                if (els.panelMaxLot) { if (isError) addClass(els.panelMaxLot, 'text-red-500'); else removeClass(els.panelMaxLot, 'text-red-500'); }
+                let currentPosMargin = 0;
+                if (state.positions.length > 0) { state.positions.forEach(p => { currentPosMargin += p.size * state.currentMargin; }); }
+                const newOrderMargin = state.orderLot * state.currentMargin;
+                const totalRequired = currentPosMargin + newOrderMargin;
+                let ratio = 0;
+                if (totalRequired > 0) ratio = (state.money / totalRequired) * 100;
+                const ratioText = Math.floor(ratio) + "%";
+                setText(els.panelSimulatedMargin, ratioText);
+                let colorClass = "text-green-500";
+                if (state.money < totalRequired) { setText(els.panelSimulatedMargin, "資金不足"); colorClass = "text-red-600 animate-pulse"; } else if (ratio < 100) { colorClass = "text-red-500 animate-pulse"; } else if (ratio < 120) { colorClass = "text-yellow-500"; }
+                if (els.panelSimulatedMargin) els.panelSimulatedMargin.className = `text-3xl font-black tracking-tighter ${colorClass}`;
+            } catch (e) { console.error(e); }
+        };
+
+        window.updateMarketUI = function(move) {
+            try {
+                if(els.marketPriceDisplay) {
+                    els.marketPriceDisplay.textContent = Math.floor(state.marketPrice).toLocaleString();
+                    if(move >= 0) els.marketPriceDisplay.className = "text-5xl md:text-8xl font-black font-share-tech tracking-tighter text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.3)] opacity-90 transition-colors duration-300";
+                    else els.marketPriceDisplay.className = "text-5xl md:text-8xl font-black font-share-tech tracking-tighter text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)] opacity-90 transition-colors duration-300";
+                }
+                if (state.positions.length > 0) {
+                    const current = state.marketPrice;
+                    let totalPnL = 0; let totalMargin = 0; let longSize = 0; let shortSize = 0;
+                    let totalLongCost = 0; let totalShortCost = 0;
+                    state.positions.forEach(pos => { 
+                        const diff = pos.type === 'buy' ? (current - pos.price) : (pos.price - current); 
+                        totalPnL += diff * pos.size * TICK_VALUE; 
+                        totalMargin += pos.size * state.currentMargin; 
+                        if (pos.type === 'buy') { longSize += pos.size; totalLongCost += pos.price * pos.size; } else { shortSize += pos.size; totalShortCost += pos.price * pos.size; }
+                    });
+                    const avgLongPrice = longSize > 0 ? Math.floor(totalLongCost / longSize) : 0;
+                    const avgShortPrice = shortSize > 0 ? Math.floor(totalShortCost / shortSize) : 0;
+                    if(els.panelPosDetails) {
+                        // パネル内にコンパクトに表示
+                        let details = "";
+                        if (longSize > 0) details += `<span class="text-green-400 mr-2">L ${longSize}枚 <span class="text-white ml-1">@${avgLongPrice.toLocaleString()}</span></span>`;
+                        if (shortSize > 0) details += `<span class="text-red-400">S ${shortSize}枚 <span class="text-white ml-1">@${avgShortPrice.toLocaleString()}</span></span>`;
+                        els.panelPosDetails.innerHTML = details;
+                    }
+                    // 楕円ウィンドウは廃止するため処理削除
+                    const pnlText = (totalPnL >= 0 ? "+" : "") + Math.floor(totalPnL).toLocaleString();
+                    if(els.panelPosPnl) { setText(els.panelPosPnl, pnlText); els.panelPosPnl.className = `text-2xl font-black font-mono ${totalPnL >= 0 ? 'text-green-400' : 'text-red-500'}`; }
+                    if (els.headerPosDisplay) { 
+                        removeClass(els.headerPosDisplay, 'hidden'); 
+                        if (totalPnL > 0) els.headerPosDisplay.className = "font-mono font-bold text-green-400 animate-pulse"; else els.headerPosDisplay.className = "font-mono font-bold text-red-400"; 
+                        let headerText = "";
+                        if(longSize>0) headerText += `L:${longSize} `;
+                        if(shortSize>0) headerText += `S:${shortSize}`;
+                        setText(els.headerPosDisplay, headerText); 
+                    }
+                    removeClass(els.infoPosMode, 'hidden');
+                    if (els.closeAllContainer) removeClass(els.closeAllContainer, 'hidden');
+                    const equity = state.money + totalPnL;
+                    setText(els.assetDisplay, Math.floor(equity).toLocaleString());
+                    let ratio = 0;
+                    if (totalMargin > 0) ratio = (equity / totalMargin) * 100;
+                    audio.updateHeartbeat(ratio);
+                    if(els.marginRatioHuge) { 
+                        removeClass(els.marginRatioHuge, 'hidden'); 
+                        setText(els.marginRatioHuge, Math.floor(ratio) + "%"); 
+                        let baseClass = "text-8xl font-black font-mono tracking-tighter";
+                        if (ratio >= 500) els.marginRatioHuge.className = `${baseClass} text-white opacity-20 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]`;
+                        else if (ratio >= 150) els.marginRatioHuge.className = `${baseClass} text-green-500 opacity-20 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]`;
+                        else if (ratio >= 100) els.marginRatioHuge.className = `${baseClass} text-yellow-500 warning-pulse drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]`;
+                        else if (ratio >= 80) els.marginRatioHuge.className = `${baseClass} text-red-500 animate-pulse drop-shadow-[0_0_10px_rgba(255,0,0,0.5)]`;
+                        else els.marginRatioHuge.className = `${baseClass} text-red-600 danger-pulse drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]`;
+                    }
+                    if (ratio < LOSSCUT_RATIO) window.forceClose(`ロスカット執行 (維持率${Math.floor(ratio)}%)`);
+                } else {
+                    setText(els.assetDisplay, Math.floor(state.money).toLocaleString());
+                    addClass(els.infoPosMode, 'hidden');
+                    if (els.closeAllContainer) addClass(els.closeAllContainer, 'hidden');
+                    addClass(els.marginHugeDisplay, 'hidden');
+                    addClass(els.headerPosDisplay, 'hidden');
+                    if(els.positionInfo) addClass(els.positionInfo, 'hidden');
+                    audio.stopHeartbeat(); 
+                }
+                if (Math.abs(move) > 50) { audio.playTrendSound(move); }
+            } catch(e) { console.error(e); }
+        };
+
+        window.initMarket = function() {
+            const ctx = els.chartCanvas.getContext('2d');
+            let candles = []; const storeLimit = 300; 
+            let tempCandle = { o: state.marketPrice, h: state.marketPrice, l: state.marketPrice, c: state.marketPrice };
+            state.tickInCandle = 0; state.candleType = 'Normal'; state.phaseCounter = 0; state.marketMomentum = 0; state.overheat = 0; 
+
+            // Zoom Events (v0.998 Enhanced)
+            els.chartCanvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (e.altKey || e.shiftKey) {
+                    // 縦ズーム (Alt/Shift併用)
+                    state.priceZoom = Math.min(5.0, Math.max(0.2, state.priceZoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+                } else {
+                    // 横ズーム
+                    state.zoomCandles = Math.min(200, Math.max(20, state.zoomCandles + (e.deltaY > 0 ? 5 : -5)));
+                }
+            }, { passive: false });
+
+            els.chartCanvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    state.initialPinchDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+                    state.initialPinchY = Math.abs(e.touches[0].pageY - e.touches[1].pageY);
+                    state.initialZoom = state.zoomCandles;
+                    state.initialPriceZoom = state.priceZoom;
+                }
+            }, { passive: true });
+
+            els.chartCanvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && state.initialPinchDistance > 0) {
+                    const dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+                    const distY = Math.abs(e.touches[0].pageY - e.touches[1].pageY);
+                    
+                    // 横ズーム
+                    const factorX = state.initialPinchDistance / dist;
+                    state.zoomCandles = Math.min(200, Math.max(20, Math.floor(state.initialZoom * factorX)));
+
+                    // 縦ズーム (垂直方向の変化が一定以上なら)
+                    if (state.initialPinchY > 10) {
+                        const factorY = distY / state.initialPinchY;
+                        state.priceZoom = Math.min(5.0, Math.max(0.2, state.initialPriceZoom * factorY));
+                    }
+                }
+            }, { passive: true });
+
+            const initialPatternKey = state.currentScenario || 'RANGE';
+            const initialStep = microScenarios[initialPatternKey].steps[0];
+            let currentP = state.marketPrice;
+            const prefillCount = 150; 
+            for(let i=0; i<prefillCount; i++) {
+                let move = (Math.random() - 0.5) * 20;
+                if (initialStep.type === 'bull') move += 15 * initialStep.strength;
+                else if (initialStep.type === 'bear') move -= 15 * initialStep.strength;
+                else move += (Math.random() - 0.5) * 40;
+                let o = currentP; let c = o + move; let h = Math.max(o, c) + Math.random() * 20; let l = Math.min(o, c) - Math.random() * 20;
+                candles.push({o, h, l, c}); currentP = c + (Math.random() - 0.5) * 5;
+            }
+            state.marketPrice = currentP; tempCandle = { o: state.marketPrice, h: state.marketPrice, l: state.marketPrice, c: state.marketPrice };
+            const resize = () => { 
+                const dpr = window.devicePixelRatio || 1;
+                const rect = els.chartCanvas.getBoundingClientRect();
+                els.chartCanvas.width = rect.width * dpr;
+                els.chartCanvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+            };
+            window.addEventListener('resize', resize); resize();
+            function drawChart() {
+                const rect = els.chartCanvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                
+                // Canvasを物理ピクセル全域で完全にクリア (v0.999)
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, els.chartCanvas.width, els.chartCanvas.height);
+                ctx.restore();
+
+                const maxVisible = state.zoomCandles;
+                const displayData = [...candles, tempCandle].slice(-maxVisible);
+                if (displayData.length === 0) return;
+                
+                // 表示範囲の価格算出
+                const focusRange = Math.min(20, maxVisible); 
+                const focusData = displayData.length > focusRange ? displayData.slice(-focusRange) : displayData;
+                let minP = Infinity, maxP = -Infinity;
+                focusData.forEach(d => { 
+                    if (isFinite(d.h) && d.h > maxP) maxP = d.h; 
+                    if (isFinite(d.l) && d.l < minP) minP = d.l; 
+                });
+                if (!isFinite(minP)) minP = state.marketPrice - 100;
+                if (!isFinite(maxP)) maxP = state.marketPrice + 100;
+
+                const centerP = (maxP + minP) / 2;
+                const baseRange = Math.max(20, maxP - minP);
+                const zoomedRange = baseRange / Math.max(0.1, state.priceZoom); 
+                
+                const currentMinP = centerP - zoomedRange / 2;
+                const currentMaxP = centerP + zoomedRange / 2;
+                const range = currentMaxP - currentMinP; 
+                
+                const chartWidth = rect.width; 
+                const chartHeight = rect.height;
+                const w = chartWidth / maxVisible; 
+                
+                // 座標変換関数の安全ガード
+                const toY = (val) => { 
+                    if (!isFinite(val)) return 0;
+                    const y = chartHeight - ((val - currentMinP) / range * chartHeight);
+                    return Math.max(-1000, Math.min(chartHeight + 1000, y));
+                };
+                const closes = displayData.map(d => d.c);
+
+                ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px "Share Tech Mono", monospace';
+                const stepCount = 6;
+                for (let i = 0; i <= stepCount; i++) { 
+                    const p = currentMinP + (range * i / stepCount); const y = toY(p); 
+                    if (y >= 0 && y <= chartHeight) { ctx.beginPath(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)'; ctx.moveTo(0, y); ctx.lineTo(chartWidth, y); ctx.stroke(); ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fillText(Math.floor(p).toLocaleString(), chartWidth - 50, y); }
+                }
+                if (state.indicators.bb) {
+                    const period = 20; const bbData = closes.map((_, i, arr) => { if (i < period - 1) return null; const slice = arr.slice(i - period + 1, i + 1); const mean = slice.reduce((a,b)=>a+b,0) / period; const variance = slice.reduce((a,b)=>a + Math.pow(b-mean, 2), 0) / period; const stdDev = Math.sqrt(variance); return { upper: mean + 2*stdDev, lower: mean - 2*stdDev }; });
+                    ctx.fillStyle = 'rgba(6, 182, 212, 0.1)'; ctx.beginPath(); let started = false;
+                    for(let i=0; i<bbData.length; i++) { if(!bbData[i]) continue; const x = i * w + w/2; const y = toY(bbData[i].upper); if (!started) { ctx.moveTo(x, y); started=true; } else ctx.lineTo(x, y); }
+                    for(let i=bbData.length-1; i>=0; i--) { if(!bbData[i]) continue; const x = i * w + w/2; const y = toY(bbData[i].lower); ctx.lineTo(x, y); }
+                    ctx.closePath(); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(6, 182, 212, 0.8)'; ctx.stroke(); 
+                }
+                if (state.indicators.sma) {
+                    const drawSMA = (period, color) => { 
+                        if (closes.length < 2) return; ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = color; let started = false; 
+                        closes.forEach((_, i) => { const currentPeriod = Math.min(i + 1, period); if (currentPeriod < 2) return; const sum = closes.slice(Math.max(0, i - currentPeriod + 1), i + 1).reduce((a,b)=>a+b,0); const x = i * w + w/2; const y = toY(sum / currentPeriod); if (!started) { ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y); }); 
+                        ctx.stroke(); 
+                    };
+                    drawSMA(20, 'rgba(250, 204, 21, 1)'); drawSMA(75, 'rgba(168, 85, 247, 1)');
+                }
+                if (state.indicators.ema) {
+                    const drawEMA = (period, color) => { ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = color; let started = false; let k = 2 / (period + 1); let ema = closes[0]; closes.forEach((close, i) => { if (i === 0) return; ema = close * k + ema * (1 - k); const x = i * w + w/2; const y = toY(ema); if (!started) { ctx.moveTo(x, y); started=true; } else ctx.lineTo(x, y); }); ctx.stroke(); };
+                    drawEMA(20, 'rgba(255, 105, 180, 1)'); 
+                }
+                const candleW = Math.max(1, w * 0.7); 
+                displayData.forEach((d, i) => {
+                    if (!isFinite(d.o) || !isFinite(d.c)) return;
+                    const x = i * w + (w - candleW)/2; const centerX = Math.floor(x + candleW/2) + 0.5;
+                    const yO = toY(d.o), yC = toY(d.c), yH = toY(d.h), yL = toY(d.l);
+                    const isUp = d.c >= d.o; const color = isUp ? '#22c55e' : '#ef4444';
+                    ctx.fillStyle = color; ctx.strokeStyle = color; 
+                    ctx.lineWidth = Math.max(1, w * 0.05); 
+                    ctx.beginPath(); ctx.moveTo(centerX, yH); ctx.lineTo(centerX, yL); ctx.stroke();
+                    let h = Math.max(1, Math.abs(yO - yC)); let yPos = Math.min(yO, yC); 
+                    ctx.fillRect(Math.floor(x), yPos, Math.max(1, Math.floor(candleW)), h);
+                });
+                const lastY = toY(tempCandle.c); const currentPriceColor = tempCandle.c >= tempCandle.o ? '#22c55e' : '#ef4444';
+                if (lastY >= -50 && lastY <= chartHeight + 50) { ctx.beginPath(); ctx.strokeStyle = currentPriceColor; ctx.setLineDash([2, 2]); ctx.lineWidth = 1; ctx.moveTo(0, lastY); ctx.lineTo(chartWidth, lastY); ctx.stroke(); ctx.setLineDash([]); }
+                requestAnimationFrame(drawChart);
+            }
+            drawChart();
+            if (state.marketInterval) clearInterval(state.marketInterval);
+            state.marketInterval = setInterval(() => {
+                if (state.phase !== 1) return;
+                if (state.shockMode) { state.shockMode.duration--; if (state.shockMode.duration <= 0) window.endShockEvent(); } else { if (Math.random() < 0.005) window.triggerShockEvent(); }
+                if (!state.pattern) {
+                    if (state.scenarioQueue.length === 0) {
+                        const pattern = macroPatterns[Math.floor(Math.random() * macroPatterns.length)];
+                        state.scenarioQueue = [...pattern];
+                    }
+                    const nextKey = state.scenarioQueue.shift(); state.currentScenario = nextKey; state.pattern = { ...microScenarios[nextKey] }; state.scenarioStep = 0;
+                    const step = state.pattern.steps[state.scenarioStep]; state.patternCounter = Math.floor(Math.random() * (step.duration[1] - step.duration[0])) + step.duration[0];
+                }
+                let direction = 0; let volatility = 10; 
+                if (state.pattern) {
+                    const step = state.pattern.steps[state.scenarioStep];
+                    if (step.type === 'bull') direction = 0.5 * step.strength; else if (step.type === 'bear') direction = -0.5 * step.strength; else direction = (Math.random() - 0.5) * 0.1; 
+                    if (step.type === 'range') volatility = 5; else volatility = 15 * step.strength; 
+                }
+                if (state.shockMode) { direction = state.shockMode.bias; volatility = 100; }
+                let microBias = 0; const progress = state.tickInCandle / state.ticksPerCandle; 
+                const priceDiff = state.marketPrice - ANCHOR_PRICE; const reversion = -priceDiff * 0.0001; 
+                if (state.currentScenario.includes('RANGE')) { if (progress > 0.7) { microBias = (tempCandle.o - state.marketPrice) * 0.2; } } else { if (progress < 0.3) microBias = -direction * 0.5; else microBias = direction * 0.2; }
+                const closes = candles.map(c => c.c); closes.push(state.marketPrice);
+                const period = 20; let sma20 = null; let bbUpper = null; let bbLower = null;
+                if (closes.length >= period) { const slice = closes.slice(-period); const sum = slice.reduce((a,b)=>a+b,0); sma20 = sum / period; const variance = slice.reduce((a,b)=>a + Math.pow(b-sma20,2),0)/period; const stdDev = Math.sqrt(variance); bbUpper = sma20 + 2*stdDev; bbLower = sma20 - 2*stdDev; }
+                let interactionForce = 0; let friction = 1.0;
+                if (sma20 && !state.shockMode) {
+                    const lines = [sma20, bbUpper, bbLower]; const threshold = 150; let nearLine = false;
+                    for (const line of lines) { if (!line) continue; const dist = state.marketPrice - line; if (Math.abs(dist) < threshold) { nearLine = true; friction = 0.7; if (Math.random() > 0.1) interactionForce -= dist * 0.15; } }
+                    if (nearLine && Math.random() < 0.4) { volatility *= 0.5; interactionForce += (Math.random() - 0.5) * 20; }
+                }
+                let interventionForce = 0;
+                if (state.interventionCooldown > 0) state.interventionCooldown--; else {
+                    for (const line of POLICY_LINES) {
+                        const diff = state.marketPrice - line;
+                        if (Math.abs(diff) < 500) {
+                            const force = (diff > 0 ? 1 : -1) * (500 - Math.abs(diff)) * 0.2; interventionForce += force;
+                            if (Math.abs(diff) < 100 && Math.random() < 0.05) { window.showNews(`【速報】${line.toLocaleString()}円の節目で公的資金の買い観測...？`); setTimeout(() => window.endShockEvent(), 3000); state.interventionCooldown = 100; }
+                        }
+                    }
+                }
+                let airPocket = 0; if (Math.random() < 0.001) airPocket = (Math.random() - 0.5) * 1000;
+                let noise = (Math.random() - 0.5) * volatility;
+                let move = ((direction * volatility * 0.5) + (microBias * volatility * 0.5) + noise + airPocket + reversion + interventionForce);
+                move = (move * friction) + interactionForce;
+                move = Math.max(-500, Math.min(500, move));
+                if (state.marketPrice > 65000) { if (Math.random() > 0.001) move -= (state.marketPrice - 65000) * 0.005; }
+                state.marketPrice = Math.floor(state.marketPrice + move);
+                state.marketPrice = Math.max(MIN_MARKET_PRICE, Math.min(MAX_MARKET_PRICE, state.marketPrice));
+                state.lastClosePrice = state.marketPrice; 
+                tempCandle.c = state.marketPrice; if (tempCandle.c > tempCandle.h) tempCandle.h = tempCandle.c; if (tempCandle.c < tempCandle.l) tempCandle.l = tempCandle.c;
+                state.currentVol = state.currentVol * 0.98 + (Math.abs(move)/50) * 0.02; 
+                const oldMargin = state.currentMargin; state.currentMargin = window.calculateDynamicMargin();
+                if (oldMargin !== state.currentMargin) {
+                    setText(els.panelMarginReq, state.currentMargin.toLocaleString());
+                    if (state.currentMargin > oldMargin) { addClass(els.panelMarginReq, 'text-red-500'); addClass(els.panelMarginReq, 'margin-spike'); removeClass(els.panelMarginReq, 'text-yellow-400'); setTimeout(() => removeClass(els.panelMarginReq, 'margin-spike'), 500); } else { removeClass(els.panelMarginReq, 'text-red-500'); addClass(els.panelMarginReq, 'text-yellow-400'); }
+                    window.updateOrderUI();
+                }
+                state.tickInCandle++;
+                if (state.tickInCandle >= state.ticksPerCandle) {
+                    candles.push({...tempCandle}); if (candles.length > storeLimit) candles.shift();
+                    let nextOpen = state.marketPrice; tempCandle = { o: nextOpen, h: nextOpen, l: nextOpen, c: nextOpen }; state.tickInCandle = 0;
+                    if (state.pattern) {
+                        state.patternCounter--;
+                        if (state.patternCounter <= 0) {
+                            state.scenarioStep++;
+                            if (state.scenarioStep >= state.pattern.steps.length) state.pattern = null; else { const step = state.pattern.steps[state.scenarioStep]; state.patternCounter = Math.floor(Math.random() * (step.duration[1] - step.duration[0])) + step.duration[0]; }
+                        }
+                    }
+                }
+                window.checkLimitOrders(); window.updateMarketUI(move);
+            }, 100); 
+        };
+        state.orderMode = 'market';
+        window.setOrderMode = function(mode) {
+            state.orderMode = mode;
+            if (mode === 'market') {
+                addClass(els.limitPriceInputContainer, 'hidden'); setClass(els.modeMarket, "flex-1 py-1 text-xs font-bold rounded border bg-blue-600 text-white border-blue-400"); setClass(els.modeLimit, "flex-1 py-1 text-xs font-bold rounded border bg-slate-800 text-slate-400 border-slate-600");
+                setText(els.btnBuy, "買 (Long)"); setText(els.btnSell, "売 (Short)");
+            } else {
+                removeClass(els.limitPriceInputContainer, 'hidden'); setClass(els.modeMarket, "flex-1 py-1 text-xs font-bold rounded border bg-slate-800 text-slate-400 border-slate-600"); setClass(els.modeLimit, "flex-1 py-1 text-xs font-bold rounded border bg-yellow-600 text-black border-yellow-400");
+                setText(els.btnBuy, "指値 買"); setText(els.btnSell, "指値 売"); window.syncLimitPriceWithMarket();
+            }
+        };
+        window.syncLimitPriceWithMarket = function() { if (els.inputLimitPrice) els.inputLimitPrice.value = Math.floor(state.marketPrice); };
+        window.handleOrder = function(type) { if (state.orderMode === 'market') window.openPosition(type); else window.placeLimitOrder(type); };
+        window.placeLimitOrder = function(type) {
+            const price = parseInt(els.inputLimitPrice.value); if (isNaN(price) || price <= 0) return; if (state.orderLot <= 0) return;
+            let cur = 0; state.positions.forEach(p => cur += p.size * state.currentMargin); state.limitOrders.forEach(o => cur += o.size * state.currentMargin);
+            if (state.money < cur + (state.orderLot * state.currentMargin)) { window.showFloatText(window.innerWidth/2, window.innerHeight/2, "資金不足(予約分含む)", "text-red-500 font-bold text-xl", true); return; }
+            state.limitOrders.push({ type, price, size: state.orderLot, id: Date.now() }); audio.playLimitSound(); window.showFloatText(window.innerWidth/2, window.innerHeight/2, `指値設定: ${price}円`, "text-yellow-400 font-bold text-xl", true); window.updateOrderUI();
+        };
+        window.checkLimitOrders = function() {
+            if (state.limitOrders.length === 0) return; const current = state.marketPrice; const executedIndices = [];
+            state.limitOrders.forEach((order, idx) => {
+                let trigger = false; if (order.type === 'buy' && current <= order.price) trigger = true; if (order.type === 'sell' && current >= order.price) trigger = true;
+                if (trigger) {
+                    const slip = Math.floor(Math.random() * 50); const execPrice = order.type === 'buy' ? order.price + slip : order.price - slip;
+                    state.positions.push({ type: order.type, price: execPrice, size: order.size }); audio.playOrderSound(); window.showFloatText(window.innerWidth/2, window.innerHeight/2 + 50, `指値約定! ${execPrice}円`, "text-green-400 font-black text-2xl", true); executedIndices.push(idx);
+                }
+            });
+            state.limitOrders = state.limitOrders.filter((_, i) => !executedIndices.includes(i));
+            if (executedIndices.length > 0) { window.updateMarketUI(0); window.updateOrderUI(); }
+        };
+        window.changeLot = function(delta) { let newLot = state.orderLot + delta; window.applyLotChange(newLot); };
+        window.setLotMax = function() { let currentPosMargin = 0; state.positions.forEach(p => currentPosMargin += p.size * state.currentMargin); const available = state.money - currentPosMargin; const max = Math.floor(available / state.currentMargin); window.applyLotChange(max > 0 ? max : 1); };
+        window.halveLot = function() { let newLot = Math.floor(state.orderLot / 2); window.applyLotChange(newLot > 0 ? newLot : 1); };
+        window.applyLotChange = function(newLot) { if (newLot < 0) newLot = 0; state.orderLot = newLot; if (els.panelInputLot) els.panelInputLot.textContent = state.orderLot; window.updateOrderUI(); };
+        window.openPosition = function(type) {
+            if (state.orderLot <= 0) { window.showFloatText(window.innerWidth / 2, window.innerHeight / 2, "枚数0です！", "text-red-500 font-bold text-3xl", true); return; }
+            let cur = 0; state.positions.forEach(function(p) { cur += p.size * state.currentMargin; }); const req = cur + (state.orderLot * state.currentMargin);
+            if (state.money < req) { window.showFloatText(window.innerWidth/2, window.innerHeight/2, "資金不足！", "text-red-500 font-bold text-3xl", true); return; }
+            const slip = Math.floor(Math.random() * ((state.orderLot * 0.5) + (state.currentVol * 50))); let exec = state.marketPrice + (type === 'buy' ? slip : -slip);
+            audio.playOrderSound(); state.positions.push({ type: type, price: exec, size: state.orderLot });
+            if (slip > 100) window.showFloatText(window.innerWidth/2, window.innerHeight/2 - 50, `滑りました: ${slip}円`, "text-red-400 font-bold text-xl", true);
+            show(els.positionInfo); show(els.marginHugeDisplay); show(els.headerPosDisplay); show(els.infoPosMode);
+            addClass(els.flashOverlay, 'bg-white'); addClass(els.flashOverlay, 'opacity-20'); setTimeout(function() { removeClass(els.flashOverlay, 'bg-white'); removeClass(els.flashOverlay, 'opacity-20'); }, 100);
+            window.updateMarketUI(0); window.updateOrderUI();
+        };
+        window.closePosition = function() {
+            if (state.positions.length === 0) { state.limitOrders = []; addClass(els.closeAllContainer, 'hidden'); return; }
+            let totalPnL = 0; const current = state.marketPrice; state.positions.forEach(pos => { const diff = pos.type === 'buy' ? (current - pos.price) : (pos.price - current); totalPnL += diff * pos.size * TICK_VALUE; });
+            window.addMoney(totalPnL); state.positions = []; state.limitOrders = []; audio.playOrderSound();
+            addClass(els.closeAllContainer, 'hidden'); addClass(els.marginHugeDisplay, 'hidden'); addClass(els.headerPosDisplay, 'hidden'); addClass(els.infoPosMode, 'hidden');
+            setText(els.assetDisplay, Math.floor(state.money).toLocaleString()); window.updateOrderUI();
+        };
+        window.forceClose = function(reason) { 
+            window.closePosition(); 
+            els.overlay.classList.remove('hidden'); 
+            els.modalContent.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full">
+                    <h2 class="text-4xl md:text-6xl font-black text-red-600 mb-4 glitch-effect" style="text-shadow: 2px 2px 0 #000;">強制決済</h2>
+                    <p class="text-2xl text-white font-bold mb-4 bg-red-900/80 px-4 py-1">${reason}</p>
+                    <p class="text-xl text-yellow-500 font-bold mb-6">残念でしたね次は成功しますよ</p>
+                    <div class="flex flex-col gap-3 w-full">
+                        <button id="btn-force-factory" class="bg-stone-600 hover:bg-stone-500 text-white font-black py-4 rounded-xl w-full active:scale-95 transition-all shadow-lg text-lg border-b-4 border-stone-800">ネジ工場でアルバイト</button>
+                        <button id="btn-force-reload" class="bg-gray-800 hover:bg-gray-700 text-gray-400 py-2 rounded-lg w-full active:scale-95 transition-all text-sm">最初に戻る</button>
+                    </div>
+                </div>`;
+            
+            const b1 = document.getElementById('btn-force-factory');
+            const b2 = document.getElementById('btn-force-reload');
+            if(b1) b1.onclick = () => { window.returnToFactory(); };
+            if(b2) b2.onclick = () => { location.reload(); };
+        };
+        function show(el) { if(el) el.classList.remove('hidden'); }
+    </script>
+</body>
+</html>
